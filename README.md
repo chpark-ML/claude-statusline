@@ -31,12 +31,20 @@ Restart Claude Code afterwards. The installer merges one key into `~/.claude/set
 
 The standalone form is also how you set up a server: run that one line over ssh and you are done. On a host with no outbound network access, copy `statusline.sh` and `install.sh` across yourself — the installer prefers the copy next to it and skips the download.
 
+To put things back:
+
+```sh
+./install.sh --uninstall
+```
+
+That deletes `~/.claude/statusline.sh` and removes the `statusLine` key from `~/.claude/settings.json`, leaving every other setting untouched. Timestamped backups written on install are kept, so an earlier `settings.json` is always recoverable.
+
 ## Requirements
 
 | | |
 |---|---|
 | **bash** | 3.2 or newer — no bash 4 syntax, so old servers and stock macOS both work |
-| **jq** | required for the rate-limit gauges and the token breakdown. Without it the line still renders, but those rows thin out |
+| **jq** | recommended. The whole payload is parsed in one jq call; without it the line still renders from grep/sed fallbacks, but `cached` drops out and `in` then includes cache |
 | **git** | optional; the branch badge appears only inside a repository |
 | **date** | GNU or BSD, detected at startup |
 | **font** | the bar uses U+25B0/U+25B1 and the branch mark is U+2387, all in widely shipped Unicode blocks — no Nerd Font needed |
@@ -83,7 +91,7 @@ account="${account%%@*}"
 
 ## Customising
 
-Everything worth changing sits in the first 40 lines of `statusline.sh`: the palette, `gauge_color()` for the 75% and 90% thresholds, and `BAR_FILL` / `BAR_TRACK` for the bar glyphs. Rows are emitted individually near the bottom of the file — delete a `printf` block to drop a row.
+Everything worth changing sits in the palette block near the top of `statusline.sh`, plus `gauge_color()` for the 75% and 90% thresholds and `BAR_FILL` / `BAR_TRACK` for the bar glyphs. Rows are emitted individually at the bottom of the file — delete a block to drop a row.
 
 ## Credits
 

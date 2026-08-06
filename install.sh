@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Install the statusline for the current user.
+# Install or remove the statusline for the current user.
 #
 #   ./install.sh                      # from a clone
 #   curl -fsSL <raw-url>/install.sh | bash    # standalone
+#   ./install.sh --uninstall          # put things back
 #
 # Copies statusline.sh into ~/.claude and merges the statusLine key into
 # ~/.claude/settings.json. The settings file is never replaced wholesale, so
@@ -17,6 +18,55 @@ SETTINGS="${DEST_DIR}/settings.json"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf '!  %s\n' "$*" >&2; }
+
+# Rewrite settings.json through jq or python3, keeping every other key. Takes a
+# jq filter and an equivalent python snippet operating on a dict named `d`.
+edit_settings() {
+  local jq_filter="$1" py_body="$2"
+  [ -f "$SETTINGS" ] || printf '{}\n' > "$SETTINGS"
+  cp "$SETTINGS" "$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+
+  if command -v jq >/dev/null 2>&1; then
+    local tmp; tmp=$(mktemp)
+    if jq "$jq_filter" "$SETTINGS" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+      mv "$tmp" "$SETTINGS"; return 0
+    fi
+    rm -f "$tmp"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 - "$SETTINGS" "$py_body" <<'PY' && return 0
+import json, sys
+p, body = sys.argv[1], sys.argv[2]
+try:
+    d = json.load(open(p))
+except Exception:
+    d = {}
+exec(body)
+json.dump(d, open(p, "w"), indent=2)
+PY
+  fi
+  return 1
+}
+
+# ---- uninstall --------------------------------------------------------------
+if [ "${1:-}" = "--uninstall" ]; then
+  if edit_settings 'del(.statusLine)' 'd.pop("statusLine", None)'; then
+    say "removed statusLine from $SETTINGS"
+  else
+    warn "could not edit $SETTINGS automatically — delete the statusLine key by hand"
+  fi
+
+  if [ -f "$DEST" ]; then
+    rm -f "$DEST" && say "removed     $DEST"
+  else
+    say "not present $DEST"
+  fi
+
+  latest=$(ls -1t "$SETTINGS".bak-* 2>/dev/null | head -1)
+  [ -n "$latest" ] && say "" && say "settings backups are kept; the most recent is $latest"
+  say ""
+  say "done — restart Claude Code to drop the status line"
+  exit 0
+fi
 
 mkdir -p "$DEST_DIR"
 
@@ -53,32 +103,9 @@ fi
 chmod +x "$DEST"
 
 # ---- 2. merge the settings key ----------------------------------------------
-[ -f "$SETTINGS" ] || printf '{}\n' > "$SETTINGS"
-cp "$SETTINGS" "$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
-
-merged=0
-if command -v jq >/dev/null 2>&1; then
-  tmp=$(mktemp)
-  if jq '.statusLine = {"type":"command","command":"~/.claude/statusline.sh","padding":0}' \
-       "$SETTINGS" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
-    mv "$tmp" "$SETTINGS"; merged=1
-  else
-    rm -f "$tmp"
-  fi
-elif command -v python3 >/dev/null 2>&1; then
-  python3 - "$SETTINGS" <<'PY' && merged=1
-import json, sys
-p = sys.argv[1]
-try:
-    d = json.load(open(p))
-except Exception:
-    d = {}
-d["statusLine"] = {"type": "command", "command": "~/.claude/statusline.sh", "padding": 0}
-json.dump(d, open(p, "w"), indent=2)
-PY
-fi
-
-if [ "$merged" -eq 1 ]; then
+if edit_settings \
+    '.statusLine = {"type":"command","command":"~/.claude/statusline.sh","padding":0}' \
+    'd["statusLine"] = {"type":"command","command":"~/.claude/statusline.sh","padding":0}'; then
   say "configured $SETTINGS"
 else
   warn "could not edit $SETTINGS automatically (needs jq or python3). Add by hand:"
