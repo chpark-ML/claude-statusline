@@ -25,19 +25,23 @@ CLR_ORANGE=215   # #ffaf5f  [11.6]  effort at medium
 CLR_MAGENTA=164  # #d700d7  [ 4.9]  effort at max / xhigh
 CLR_GRAY=244     # #808080  [ 5.3]  labels, version, clock, trailing detail
 
-# Gauges are deliberately achromatic: three rows of coloured bar competing with
-# the identity colours above turned the line into noise. Escalation is encoded
-# as brightness instead, which still reads at a glance without adding hue.
-CLR_TRACK=240    # #585858  [ 3.0]  unfilled track — present but recedes
-CLR_FILL_LOW=245 # #8a8a8a  [ 5.6]  below 75%
-CLR_FILL_MID=250 # #bcbcbc  [11.1]  75% and above
-CLR_FILL_TOP=231 # #ffffff  [21.0]  90% and above
+# Gauge fill: a muted green-amber-red ramp. Only the bar carries this — the
+# percentage text stays grey at every level, so the row reads the same and the
+# colour change is confined to one element.
+#
+# These are the most balanced pastels in the 256-cube: each clears 2.7:1 on
+# white and 5.6:1 on black. A brighter ramp buys contrast on a dark terminal but
+# vanishes on a light one, which is exactly what a pure-white fill did.
+CLR_TRACK=240    # #585858  white 7.1 / black 3.0  unfilled track
+CLR_FILL_LOW=71  # #5faf5f  white 2.7 / black 7.8  below 75%
+CLR_FILL_MID=173 # #d7875f  white 2.8 / black 7.5  75% and above
+CLR_FILL_TOP=167 # #d75f5f  white 3.7 / black 5.7  90% and above
 
 c() { if [ "$use_color" -eq 1 ]; then printf '\033[38;5;%sm' "$1"; fi; }
 rst() { if [ "$use_color" -eq 1 ]; then printf '\033[0m'; fi; }
 dim() { if [ "$use_color" -eq 1 ]; then printf '\033[38;5;%sm' "$CLR_GRAY"; fi; }
 
-# Colour of the filled part of a gauge — brighter the fuller it is.
+# Colour of the filled part of a gauge.
 gauge_color() {
   if   [ "$1" -ge 90 ]; then c "$CLR_FILL_TOP"
   elif [ "$1" -ge 75 ]; then c "$CLR_FILL_MID"
@@ -120,12 +124,13 @@ progress_bar() {
 fmt_num() { echo "$1" | sed -e :a -e 's/\(.*[0-9]\)\([0-9]\{3\}\)/\1,\2/;ta'; }
 
 # One aligned gauge row: icon, padded label, used %, bar, trailing detail.
+# The percentage stays grey whatever the level — the bar is the only thing that
+# changes colour, so nothing outside it moves as usage climbs.
 gauge_row() {
   icon="$1"; label="$2"; used="$3"; detail="$4"
-  gc="$(gauge_color "$used")"
   printf '%s %s%-9s%s %s%3d%% used%s %s  %s%s%s' \
     "$icon" "$(dim)" "$label" "$(rst)" \
-    "$gc" "$used" "$(rst)" "$(progress_bar "$used" 10 "$gc")" \
+    "$(dim)" "$used" "$(rst)" "$(progress_bar "$used" 10 "$(gauge_color "$used")")" \
     "$(dim)" "$detail" "$(rst)"
 }
 

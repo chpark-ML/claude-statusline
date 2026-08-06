@@ -6,7 +6,7 @@ A status line for [Claude Code](https://code.claude.com) that answers one questi
 
 Three consumption gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
-The gauge bar brightens as it fills, stepping up at 75% and again at 90%. Below, normal and critical usage on a black terminal, then the same two on a white one:
+The bar shifts from green to amber at 75% and to red at 90%. Below, normal and critical usage on a black terminal, then the same two on a white one:
 
 <img src="docs/states.svg" alt="The statusline at normal and critical usage on a black terminal, then the same two on a white terminal" width="760">
 
@@ -29,13 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/claude-statusline/main/in
 
 Restart Claude Code afterwards. The installer merges one key into `~/.claude/settings.json` and backs the file up first — your existing `model`, `permissions`, and plugin settings are left alone.
 
-To roll several servers at once:
-
-```sh
-./deploy.sh user@host1 user@host2
-```
-
-`deploy.sh` copies the script and the installer to each host and runs the same installer there, so remote hosts take the identical code path and need no network access of their own.
+The standalone form is also how you set up a server: run that one line over ssh and you are done. On a host with no outbound network access, copy `statusline.sh` and `install.sh` across yourself — the installer prefers the copy next to it and skips the download.
 
 ## Requirements
 
@@ -64,13 +58,15 @@ If `rate_limits` is missing, the script falls back to [`ccusage`](https://www.np
 
 ## Palette
 
-Identity keeps its colours; the gauges do not.
+Identity keeps its colours. The gauge bar has its own, deliberately muted ramp.
 
-<img src="docs/palette.svg" alt="Palette swatches in two groups: coloured identity entries, and achromatic gauge shades" width="580">
+<img src="docs/palette.svg" alt="Palette swatches in two groups — identity colours and gauge bar shades — with contrast ratios against white and black" width="600">
 
-Three coloured bars stacked under a coloured first line turned the status line into noise, so escalation is encoded as **brightness** instead: the filled run goes `#8a8a8a` → `#bcbcbc` → `#ffffff` as it crosses 75% and 90%, against a track that stays at `#585858`. Splitting fill from track matters more than the colour does — without it the bar reads as one solid block and the level is hard to judge.
+Only the bar changes colour as usage climbs; the percentage next to it stays grey at every level, so nothing outside the bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
 
-This is a dark-terminal palette. On white the gauge shades invert into near-invisibility and the identity colours drop below 3:1. Flipping the gauge ramp (`#d0d0d0` → `#767676` → `#000000`, track `#e0e0e0`) is the change that makes it work on a light background.
+Splitting fill from track matters as much as the colour: the unfilled part sits at `#585858` and recedes, where a single-colour bar reads as one solid block and the level is hard to judge.
+
+The identity colours are still dark-terminal-first — `#0087d7` and `#875fd7` sit near 4:1 on white, legible but not comfortable. Swapping those two for `#005f87` and `#5f00af` is the change that makes the whole line work on a light background.
 
 `preview.html` renders the real escape sequences over several terminal themes and recomputes every ratio as you switch backgrounds. Open it locally to check a theme before committing to it.
 
