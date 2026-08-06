@@ -18,12 +18,20 @@ use_color=1
 # 256-color palette for a dark terminal. Contrast against black in brackets.
 #
 # Identity — what and where. These carry hue.
-CLR_BLUE=32      # #0087d7  [ 5.5]  directory, input tokens
-CLR_PURPLE=98    # #875fd7  [ 4.7]  model, output tokens
+CLR_BLUE=32      # #0087d7  [ 5.5]  directory
+CLR_PURPLE=98    # #875fd7  [ 4.7]  model
 CLR_GREEN=35     # #00af5f  [ 7.3]  git branch, effort at high
 CLR_ORANGE=215   # #ffaf5f  [11.6]  effort at medium
 CLR_MAGENTA=164  # #d700d7  [ 4.9]  effort at max / xhigh
-CLR_GRAY=244     # #808080  [ 5.3]  labels, version, clock, trailing detail
+CLR_GRAY=244     # #808080  [ 5.3]  labels, account, trailing detail
+
+# Token breakdown. Four figures share one row, so they are separated by hue
+# rather than brightness — every pair sits at least 40 degrees apart on the
+# wheel, which brightness alone could not achieve at readable contrast.
+CLR_TOK_IN=32    # #0087d7  hue 202  fresh input, cache excluded
+CLR_TOK_OUT=98   # #875fd7  hue 261  output
+CLR_TOK_CACHE=29 # #00875f  hue 162  cache reads and writes
+CLR_TOK_CTX=136  # #af8700  hue  46  share of the context window
 
 # Gauge fill: a muted green-amber-red ramp. Only the bar carries this — the
 # percentage text stays grey at every level, so the row reads the same and the
@@ -123,6 +131,16 @@ progress_bar() {
 # thousands separators: 203000 -> 203,000
 fmt_num() { echo "$1" | sed -e :a -e 's/\(.*[0-9]\)\([0-9]\{3\}\)/\1,\2/;ta'; }
 
+# context window size, shortened: 1000000 -> 1M, 200000 -> 200K
+fmt_compact() {
+  n="${1:-0}"
+  [[ "$n" =~ ^[0-9]+$ ]] || { printf '%s' "$n"; return; }
+  if   [ "$n" -ge 1000000 ]; then printf '%sM' "$(( n / 1000000 ))"
+  elif [ "$n" -ge 1000 ]; then    printf '%sK' "$(( n / 1000 ))"
+  else                            printf '%s' "$n"
+  fi
+}
+
 # One aligned gauge row: icon, padded label, used %, bar, trailing detail.
 # The percentage stays grey whatever the level — the bar is the only thing that
 # changes colour, so nothing outside it moves as usage climbs.
@@ -177,7 +195,6 @@ if [ "$HAS_JQ" -eq 1 ]; then
   current_dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "unknown"' 2>/dev/null | sed "s|^$HOME|~|g")
   model_name=$(echo "$input" | jq -r '.model.display_name // "Claude"' 2>/dev/null)
   session_id=$(echo "$input" | jq -r '.session_id // ""' 2>/dev/null)
-  cc_version=$(echo "$input" | jq -r '.version // ""' 2>/dev/null)
   effort_level=$(echo "$input" | jq -r '.effort.level // ""' 2>/dev/null)
 else
   # Bash fallback for JSON extraction
@@ -194,7 +211,6 @@ else
   model_name=$(echo "$input" | grep -o '"model"[[:space:]]*:[[:space:]]*{[^}]*"display_name"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"display_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
   [ -z "$model_name" ] && model_name="Claude"
   session_id=$(extract_json_string "$input" "session_id" "")
-  cc_version=$(echo "$input" | grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
   effort_level=$(echo "$input" | grep -o '"effort"[[:space:]]*:[[:space:]]*{[^}]*"level"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"level"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
 fi
 
@@ -260,20 +276,38 @@ fi
 [[ "$rl7_reset" =~ ^[0-9]+$ ]] || rl7_reset=""
 
 # ---- token breakdown ----
-# These are a current-context snapshot as of v2.1.132, not session totals: `in`
-# already includes cache reads and writes, so it tracks the context gauge above
-# while `cached` shows how much of it came from cache rather than fresh input.
+# A current-context snapshot as of v2.1.132, not session totals. `in` is taken
+# from current_usage.input_tokens, which excludes cache, so in + cached is the
+# whole context input and the two figures never restate each other. The API's
+# total_input_tokens does include cache, which is why it is not used here.
 in_tokens=""; out_tokens=""; cached_tokens=""
 
-if [ "$HAS_JQ" -eq 1 ]; then
-  in_tokens=$(echo "$input" | jq -r '.context_window.total_input_tokens // empty' 2>/dev/null)
+if [ "$HAS_JQ" -eq 1 ] && [ "$USAGE" != "null" ] && [ -n "$USAGE" ]; then
+  in_tokens=$(echo "$USAGE" | jq -r '.input_tokens // empty' 2>/dev/null)
+  out_tokens=$(echo "$USAGE" | jq -r '.output_tokens // empty' 2>/dev/null)
+  cached_tokens=$(echo "$USAGE" | jq '(.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' 2>/dev/null)
+  # current_usage carries output_tokens in practice; fall back rather than drop
+  # the figure if a future payload omits it.
+  [ -n "$out_tokens" ] || out_tokens=$(echo "$input" | jq -r '.context_window.total_output_tokens // empty' 2>/dev/null)
+elif [ "$HAS_JQ" -eq 1 ]; then
+  # current_usage is null before the first API call and just after /compact
   out_tokens=$(echo "$input" | jq -r '.context_window.total_output_tokens // empty' 2>/dev/null)
-  if [ "$USAGE" != "null" ] && [ -n "$USAGE" ]; then
-    cached_tokens=$(echo "$USAGE" | jq '(.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' 2>/dev/null)
-  fi
 else
   in_tokens=$(extract_num_from "$input" "total_input_tokens")
   out_tokens=$(extract_num_from "$input" "total_output_tokens")
+fi
+
+# ---- logged-in account ----
+# Not in the status line payload — Claude Code keeps it in ~/.claude.json. Read
+# only the address; everything else in that file is unrelated or sensitive.
+account=""
+if [ -f "$HOME/.claude.json" ]; then
+  if [ "$HAS_JQ" -eq 1 ]; then
+    account=$(jq -r '.oauthAccount.emailAddress // empty' "$HOME/.claude.json" 2>/dev/null)
+  else
+    account=$(grep -o '"emailAddress"[[:space:]]*:[[:space:]]*"[^"]*"' "$HOME/.claude.json" \
+      | head -1 | sed 's/.*:[[:space:]]*"\([^"]*\)".*/\1/')
+  fi
 fi
 
 # ---- ccusage fallback (only when native rate_limits is unavailable) ----
@@ -317,20 +351,11 @@ printf '  🤖 %s%s%s' "$(c "$CLR_PURPLE")" "$model_name" "$(rst)"
 if [ -n "$effort_level" ] && [ "$effort_level" != "null" ]; then
   printf '  🔥 %s%s%s' "$(effort_color)" "$effort_level" "$(rst)"
 fi
-if [ -n "$cc_version" ] && [ "$cc_version" != "null" ]; then
-  printf '  📟 %sv%s%s' "$(dim)" "$cc_version" "$(rst)"
-fi
-# Render timestamp — the whole line is a snapshot from the last refresh tick, so
-# seconds matter for spotting a stale readout.
-printf '  🕐 %s%s%s' "$(dim)" "$(date +'%H:%M:%S')" "$(rst)"
-
-# Lines 2-4: three aligned consumption gauges, shortest window first
-if [ -n "$context_used" ]; then
-  printf '\n%s' "$(gauge_row '💬' 'context' "$context_used" "$context_detail")"
-else
-  printf '\n💬 %s%-9s%s %sTBD%s' "$(dim)" 'context' "$(rst)" "$(dim)" "$(rst)"
+if [ -n "$account" ]; then
+  printf '  👤 %s%s%s' "$(dim)" "$account" "$(rst)"
 fi
 
+# Lines 2-3: the two rate-limit gauges, shortest window first
 if [ -n "$rl5_pct" ]; then
   detail=""
   if [ -n "$rl5_reset" ]; then
@@ -349,13 +374,24 @@ if [ -n "$rl7_pct" ]; then
   printf '\n%s' "$(gauge_row '📅' 'weekly' "$rl7_pct" "$detail")"
 fi
 
-# Line 5: token breakdown, sharing the label column with the gauges above
-if [[ "$in_tokens" =~ ^[0-9]+$ ]] || [[ "$out_tokens" =~ ^[0-9]+$ ]]; then
+# Line 4: token breakdown, sharing the label column with the gauges above.
+# Context lives here now rather than in a gauge of its own — it is the same
+# family of number as the other three, and a bar earned its space only for the
+# limits, which reset on a clock and so benefit from a sense of progress.
+if [[ "$in_tokens" =~ ^[0-9]+$ ]] || [[ "$out_tokens" =~ ^[0-9]+$ ]] || [ -n "$context_used" ]; then
   line_tok=$(printf '📊 %s%-9s%s' "$(dim)" 'tokens' "$(rst)")
-  [[ "$in_tokens" =~ ^[0-9]+$ ]]  && line_tok="$line_tok $(c "$CLR_BLUE")in $(fmt_num "$in_tokens")$(rst)"
-  [[ "$out_tokens" =~ ^[0-9]+$ ]] && line_tok="$line_tok $(dim)·$(rst) $(c "$CLR_PURPLE")out $(fmt_num "$out_tokens")$(rst)"
+  sep=""
+  add() { line_tok="$line_tok$sep $1"; sep=" $(dim)·$(rst)"; }
+
+  [[ "$in_tokens" =~ ^[0-9]+$ ]] && \
+    add "$(c "$CLR_TOK_IN")in $(fmt_num "$in_tokens")$(rst)"
+  [[ "$out_tokens" =~ ^[0-9]+$ ]] && \
+    add "$(c "$CLR_TOK_OUT")out $(fmt_num "$out_tokens")$(rst)"
   [[ "$cached_tokens" =~ ^[0-9]+$ ]] && [ "$cached_tokens" -gt 0 ] && \
-    line_tok="$line_tok $(dim)· cached $(fmt_num "$cached_tokens")$(rst)"
+    add "$(c "$CLR_TOK_CACHE")cached $(fmt_num "$cached_tokens")$(rst)"
+  [ -n "$context_used" ] && \
+    add "$(c "$CLR_TOK_CTX")context ${context_used}% of $(fmt_compact "$CONTEXT_SIZE")$(rst)"
+
   printf '\n%s' "$line_tok"
 fi
 

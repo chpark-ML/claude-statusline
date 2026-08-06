@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="422" viewBox="0 0 600 422" role="img" aria-label="Palette swatches with contrast ratios against white and black">
-<rect x="0" y="0" width="600" height="422" rx="6" fill="#000000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="590" viewBox="0 0 600 590" role="img" aria-label="Palette swatches with contrast ratios against white and black">
+<rect x="0" y="0" width="600" height="590" rx="6" fill="#000000"/>
 <text x="18" y="31" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="10.5" fill="#6e7681" letter-spacing="1.2">IDENTITY</text>
 <text x="582" y="31" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="9.5" fill="#4d5560" text-anchor="end" letter-spacing="1">WHITE / BLACK</text>
 <rect x="18" y="49" width="46" height="16" rx="3" fill="#0087d7"/>
 <text x="76" y="61" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#0087d7">#0087d7</text>
-<text x="168" y="61" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">directory, input tokens</text>
+<text x="168" y="61" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">directory</text>
 <text x="582" y="61" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.9 / 5.4</text>
 <rect x="18" y="81" width="46" height="16" rx="3" fill="#875fd7"/>
 <text x="76" y="93" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#875fd7">#875fd7</text>
-<text x="168" y="93" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">model, output tokens</text>
+<text x="168" y="93" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">model</text>
 <text x="582" y="93" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">4.5 / 4.6</text>
 <rect x="18" y="113" width="46" height="16" rx="3" fill="#00af5f"/>
 <text x="76" y="125" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#00af5f">#00af5f</text>
@@ -24,24 +24,42 @@
 <text x="582" y="189" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">4.3 / 4.9</text>
 <rect x="18" y="209" width="46" height="16" rx="3" fill="#808080"/>
 <text x="76" y="221" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#808080">#808080</text>
-<text x="168" y="221" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">labels, percentages, detail</text>
+<text x="168" y="221" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">labels, account, detail</text>
 <text x="582" y="221" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.9 / 5.3</text>
-<text x="18" y="263" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="10.5" fill="#6e7681" letter-spacing="1.2">GAUGE BAR</text>
+<text x="18" y="263" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="10.5" fill="#6e7681" letter-spacing="1.2">TOKENS ROW</text>
 <text x="582" y="263" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="9.5" fill="#4d5560" text-anchor="end" letter-spacing="1">WHITE / BLACK</text>
-<rect x="18" y="281" width="46" height="16" rx="3" fill="#585858"/>
-<text x="76" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#585858">#585858</text>
-<text x="168" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">unfilled track</text>
-<text x="582" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">7.1 / 3.0</text>
-<rect x="18" y="313" width="46" height="16" rx="3" fill="#5faf5f"/>
-<text x="76" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#5faf5f">#5faf5f</text>
-<text x="168" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, below 75%</text>
-<text x="582" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">2.7 / 7.8</text>
-<rect x="18" y="345" width="46" height="16" rx="3" fill="#d7875f"/>
-<text x="76" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#d7875f">#d7875f</text>
-<text x="168" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, 75% and above</text>
-<text x="582" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">2.8 / 7.5</text>
-<rect x="18" y="377" width="46" height="16" rx="3" fill="#d75f5f"/>
-<text x="76" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#d75f5f">#d75f5f</text>
-<text x="168" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, 90% and above</text>
-<text x="582" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.7 / 5.7</text>
+<rect x="18" y="281" width="46" height="16" rx="3" fill="#0087d7"/>
+<text x="76" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#0087d7">#0087d7</text>
+<text x="168" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">in - fresh input</text>
+<text x="582" y="293" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.9 / 5.4</text>
+<rect x="18" y="313" width="46" height="16" rx="3" fill="#875fd7"/>
+<text x="76" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#875fd7">#875fd7</text>
+<text x="168" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">out</text>
+<text x="582" y="325" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">4.5 / 4.6</text>
+<rect x="18" y="345" width="46" height="16" rx="3" fill="#00875f"/>
+<text x="76" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#00875f">#00875f</text>
+<text x="168" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">cached</text>
+<text x="582" y="357" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">4.5 / 4.6</text>
+<rect x="18" y="377" width="46" height="16" rx="3" fill="#af8700"/>
+<text x="76" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#af8700">#af8700</text>
+<text x="168" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">context share</text>
+<text x="582" y="389" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.3 / 6.3</text>
+<text x="18" y="431" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="10.5" fill="#6e7681" letter-spacing="1.2">GAUGE BAR</text>
+<text x="582" y="431" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="9.5" fill="#4d5560" text-anchor="end" letter-spacing="1">WHITE / BLACK</text>
+<rect x="18" y="449" width="46" height="16" rx="3" fill="#585858"/>
+<text x="76" y="461" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#585858">#585858</text>
+<text x="168" y="461" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">unfilled track</text>
+<text x="582" y="461" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">7.1 / 3.0</text>
+<rect x="18" y="481" width="46" height="16" rx="3" fill="#5faf5f"/>
+<text x="76" y="493" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#5faf5f">#5faf5f</text>
+<text x="168" y="493" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, below 75%</text>
+<text x="582" y="493" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">2.7 / 7.8</text>
+<rect x="18" y="513" width="46" height="16" rx="3" fill="#d7875f"/>
+<text x="76" y="525" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#d7875f">#d7875f</text>
+<text x="168" y="525" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, 75% and above</text>
+<text x="582" y="525" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">2.8 / 7.5</text>
+<rect x="18" y="545" width="46" height="16" rx="3" fill="#d75f5f"/>
+<text x="76" y="557" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#d75f5f">#d75f5f</text>
+<text x="168" y="557" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="12" fill="#8b949e">filled, 90% and above</text>
+<text x="582" y="557" font-family="ui-monospace,SFMono-Regular,SF Mono,Menlo,DejaVu Sans Mono,Consolas,monospace" font-size="11.5" fill="#6e7681" text-anchor="end">3.7 / 5.7</text>
 </svg>

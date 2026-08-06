@@ -116,7 +116,7 @@
     <h1>배경색별 statusline 가독성</h1>
     <p class="lede">
       아래 버튼으로 터미널 배경을 바꿔가며 확인하세요. 검체는 뷰어 테마를 따라가지 않습니다 —
-      고정된 배경 자체가 검증 대상이기 때문입니다.
+      고정된 배경 자체가 검증 대상이기 때문입니다. 계정은 자리표시자로 치환했습니다.
     </p>
   </header>
 
@@ -126,42 +126,30 @@
     <div class="specs">
 
       <section class="spec">
-        <div class="spec-hd">
-          <span class="tag">평상시</span>
-          <span class="note">세 게이지 모두 저소진, effort high</span>
-        </div>
+        <div class="spec-hd"><span class="tag">평상시</span><span class="note">5시간 31% · 주간 2% · 컨텍스트 13%</span></div>
         <div class="term" data-term>
-        <div class="tl">📁 <span style="color:#0087d7">~/work/api-server</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">feat/statusline-colors</span>  🤖 <span style="color:#875fd7">Opus 5 (1M context)</span>  🔥 <span style="color:#00af5f">high</span>  📟 <span style="color:#808080">v2.1.223</span>  🕐 <span style="color:#808080">14:27:14</span></div>
-        <div class="tl">💬 <span style="color:#808080">context  </span> <span style="color:#808080"> 13% used</span> <span style="color:#5faf5f">▰</span><span style="color:#585858">▱▱▱▱▱▱▱▱▱</span>  <span style="color:#808080">132,410 / 1,000,000 tok</span></div>
-        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 31% used</span> <span style="color:#5faf5f">▰▰▰</span><span style="color:#585858">▱▱▱▱▱▱▱</span>  <span style="color:#808080">resets 13:34 · 0m</span></div>
-        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080">  2% used</span> <span style="color:#585858">▱▱▱▱▱▱▱▱▱▱</span>  <span style="color:#808080">resets 8/11 03:09 · 4d 12h</span></div>
-        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 132,410</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 1,219</span> <span style="color:#808080">· cached 128,410</span></div>
+        <div class="tl">📁 <span style="color:#0087d7">~/work/api</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">main</span>  🤖 <span style="color:#875fd7">Opus 5</span>  🔥 <span style="color:#00af5f">high</span>  👤 <span style="color:#808080">you@example.com</span></div>
+        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 31% used</span> <span style="color:#5faf5f">▰▰▰</span><span style="color:#585858">▱▱▱▱▱▱▱</span>  <span style="color:#808080">resets 16:41 · 2h 2m</span></div>
+        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080">  2% used</span> <span style="color:#585858">▱▱▱▱▱▱▱▱▱▱</span>  <span style="color:#808080">resets 8/11 06:16 · 4d 15h</span></div>
+        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 1</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 1,219</span> <span style="color:#808080">·</span> <span style="color:#00875f">cached 132,409</span> <span style="color:#808080">·</span> <span style="color:#af8700">context 13% of 1M</span></div>
         </div>
       </section>
       <section class="spec">
-        <div class="spec-hd">
-          <span class="tag">75% 이상</span>
-          <span class="note">5시간 창 78% — 바가 amber로, effort medium</span>
-        </div>
+        <div class="spec-hd"><span class="tag">75% 이상</span><span class="note">5시간 창 78% — 바가 amber로</span></div>
         <div class="term" data-term>
-        <div class="tl">📁 <span style="color:#0087d7">~/work/api-server</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">feat/statusline-colors</span>  🤖 <span style="color:#875fd7">Opus 5 (1M context)</span>  🔥 <span style="color:#ffaf5f">medium</span>  📟 <span style="color:#808080">v2.1.223</span>  🕐 <span style="color:#808080">14:27:14</span></div>
-        <div class="tl">💬 <span style="color:#808080">context  </span> <span style="color:#808080"> 62% used</span> <span style="color:#5faf5f">▰▰▰▰▰▰</span><span style="color:#585858">▱▱▱▱</span>  <span style="color:#808080">620,000 / 1,000,000 tok</span></div>
-        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 78% used</span> <span style="color:#d7875f">▰▰▰▰▰▰▰</span><span style="color:#585858">▱▱▱</span>  <span style="color:#808080">resets 13:34 · 0m</span></div>
-        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080"> 41% used</span> <span style="color:#5faf5f">▰▰▰▰</span><span style="color:#585858">▱▱▱▱▱▱</span>  <span style="color:#808080">resets 8/11 03:09 · 4d 12h</span></div>
-        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 620,000</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 8,400</span> <span style="color:#808080">· cached 616,000</span></div>
+        <div class="tl">📁 <span style="color:#0087d7">~/work/api</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">main</span>  🤖 <span style="color:#875fd7">Opus 5</span>  🔥 <span style="color:#ffaf5f">medium</span>  👤 <span style="color:#808080">you@example.com</span></div>
+        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 78% used</span> <span style="color:#d7875f">▰▰▰▰▰▰▰</span><span style="color:#585858">▱▱▱</span>  <span style="color:#808080">resets 16:41 · 2h 2m</span></div>
+        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080"> 41% used</span> <span style="color:#5faf5f">▰▰▰▰</span><span style="color:#585858">▱▱▱▱▱▱</span>  <span style="color:#808080">resets 8/11 06:16 · 4d 15h</span></div>
+        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 3,400</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 8,400</span> <span style="color:#808080">·</span> <span style="color:#00875f">cached 616,600</span> <span style="color:#808080">·</span> <span style="color:#af8700">context 62% of 1M</span></div>
         </div>
       </section>
       <section class="spec">
-        <div class="spec-hd">
-          <span class="tag">90% 이상</span>
-          <span class="note">컨텍스트·5시간 96% — 바가 red로, effort max</span>
-        </div>
+        <div class="spec-hd"><span class="tag">90% 이상</span><span class="note">5시간 96% — 바가 red로</span></div>
         <div class="term" data-term>
-        <div class="tl">📁 <span style="color:#0087d7">~/work/api-server</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">feat/statusline-colors</span>  🤖 <span style="color:#875fd7">Opus 5 (1M context)</span>  🔥 <span style="color:#d700d7">max</span>  📟 <span style="color:#808080">v2.1.223</span>  🕐 <span style="color:#808080">14:27:14</span></div>
-        <div class="tl">💬 <span style="color:#808080">context  </span> <span style="color:#808080"> 96% used</span> <span style="color:#d75f5f">▰▰▰▰▰▰▰▰▰</span><span style="color:#585858">▱</span>  <span style="color:#808080">962,000 / 1,000,000 tok</span></div>
-        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 96% used</span> <span style="color:#d75f5f">▰▰▰▰▰▰▰▰▰</span><span style="color:#585858">▱</span>  <span style="color:#808080">resets 13:34 · 0m</span></div>
-        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080"> 88% used</span> <span style="color:#d7875f">▰▰▰▰▰▰▰▰</span><span style="color:#585858">▱▱</span>  <span style="color:#808080">resets 8/11 03:09 · 4d 12h</span></div>
-        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 962,000</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 21,500</span> <span style="color:#808080">· cached 958,000</span></div>
+        <div class="tl">📁 <span style="color:#0087d7">~/work/api</span>  <span style="color:#808080">⎇</span> <span style="color:#00af5f">main</span>  🤖 <span style="color:#875fd7">Opus 5</span>  🔥 <span style="color:#d700d7">max</span>  👤 <span style="color:#808080">you@example.com</span></div>
+        <div class="tl">⌛ <span style="color:#808080">5-hour   </span> <span style="color:#808080"> 96% used</span> <span style="color:#d75f5f">▰▰▰▰▰▰▰▰▰</span><span style="color:#585858">▱</span>  <span style="color:#808080">resets 16:41 · 2h 2m</span></div>
+        <div class="tl">📅 <span style="color:#808080">weekly   </span> <span style="color:#808080"> 88% used</span> <span style="color:#d7875f">▰▰▰▰▰▰▰▰</span><span style="color:#585858">▱▱</span>  <span style="color:#808080">resets 8/11 06:16 · 4d 15h</span></div>
+        <div class="tl">📊 <span style="color:#808080">tokens   </span> <span style="color:#0087d7">in 1,200</span> <span style="color:#808080">·</span> <span style="color:#875fd7">out 21,500</span> <span style="color:#808080">·</span> <span style="color:#00875f">cached 960,800</span> <span style="color:#808080">·</span> <span style="color:#af8700">context 96% of 1M</span></div>
         </div>
       </section>      </div>
       </section>
@@ -209,12 +197,14 @@
   ];
 
   var PALETTE = [
-    { hex: "#0087d7", role: "디렉토리, in 토큰" },
-    { hex: "#875fd7", role: "모델명, out 토큰" },
+    { hex: "#0087d7", role: "디렉토리 / tokens in" },
+    { hex: "#875fd7", role: "모델명 / tokens out" },
+    { hex: "#00875f", role: "tokens cached" },
+    { hex: "#af8700", role: "tokens context" },
     { hex: "#00af5f", role: "git 브랜치, effort high" },
     { hex: "#ffaf5f", role: "effort medium" },
     { hex: "#d700d7", role: "effort max / xhigh" },
-    { hex: "#808080", role: "라벨, 퍼센트, 부가정보" },
+    { hex: "#808080", role: "라벨, 계정, 퍼센트" },
     { hex: "#585858", role: "게이지 빈 트랙" },
     { hex: "#5faf5f", role: "게이지 채움 — 75% 미만" },
     { hex: "#d7875f", role: "게이지 채움 — 75% 이상" },

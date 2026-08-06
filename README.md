@@ -2,13 +2,13 @@
 
 A status line for [Claude Code](https://code.claude.com) that answers one question at a glance: **how much room is left before something stops.**
 
-<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort, version and clock on the first line, then context, 5-hour and weekly usage gauges, then a token breakdown" width="760">
+<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort and account on the first line, then 5-hour and weekly usage gauges, then a token breakdown" width="760">
 
-Three consumption gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
+The two rate-limit gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. A bar earns its space for those two because they refill on a clock; context does not, so it sits with the other token figures instead. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
-The bar shifts from green to amber at 75% and to red at 90%. Below, normal and critical usage on a black terminal, then the same two on a white one:
+The bar shifts from green to amber at 75% and to red at 90%. Below, normal and heavy usage on a black terminal, then the same two on a white one:
 
-<img src="docs/states.svg" alt="The statusline at normal and critical usage on a black terminal, then the same two on a white terminal" width="760">
+<img src="docs/states.svg" alt="The statusline at normal and heavy usage on a black terminal, then the same two on a white terminal" width="760">
 
 The light panels are not a bug. The palette is tuned for a dark terminal — see [Palette](#palette) for the change that fixes it.
 
@@ -36,7 +36,7 @@ The standalone form is also how you set up a server: run that one line over ssh 
 | | |
 |---|---|
 | **bash** | 3.2 or newer — no bash 4 syntax, so old servers and stock macOS both work |
-| **jq** | required for the context and rate-limit gauges. Without it the line still renders, but those rows drop out |
+| **jq** | required for the rate-limit gauges and the token breakdown. Without it the line still renders, but those rows thin out |
 | **git** | optional; the branch badge appears only inside a repository |
 | **date** | GNU or BSD, detected at startup |
 | **font** | the bar uses U+25B0/U+25B1 and the branch mark is U+2387, all in widely shipped Unicode blocks — no Nerd Font needed |
@@ -45,12 +45,11 @@ The standalone form is also how you set up a server: run that one line over ssh 
 
 | Row | Source | Notes |
 |---|---|---|
-| 💬 `context` | `context_window.current_usage` | Input + cache creation + cache read against the model's window |
 | ⌛ `5-hour` | `rate_limits.five_hour` | Claude.ai Pro/Max only, and only after the session's first API response |
 | 📅 `weekly` | `rate_limits.seven_day` | Same |
-| 📊 `tokens` | `context_window.total_*` | A **current-context snapshot**, not session totals — `in` already includes cache reads, and `cached` shows how much of it came from cache |
+| 📊 `tokens` | `context_window.current_usage` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window |
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
-| 🕐 clock | render time | The rows above are a snapshot from the last refresh tick; this tells you how fresh it is |
+| 👤 account | `~/.claude.json` | The signed-in address. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
 
 Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`), each followed by the countdown.
 
@@ -58,17 +57,29 @@ If `rate_limits` is missing, the script falls back to [`ccusage`](https://www.np
 
 ## Palette
 
-Identity keeps its colours. The gauge bar has its own, deliberately muted ramp.
+Identity and the token figures carry hue; the gauge bar has its own muted ramp.
 
-<img src="docs/palette.svg" alt="Palette swatches in two groups — identity colours and gauge bar shades — with contrast ratios against white and black" width="600">
+<img src="docs/palette.svg" alt="Palette swatches in three groups — identity colours, tokens row colours, and gauge bar shades — with contrast ratios against white and black" width="600">
 
-Only the bar changes colour as usage climbs; the percentage next to it stays grey at every level, so nothing outside the bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
+The four token figures sit on one row, so they are separated by **hue** rather than brightness — every pair is at least 40° apart on the wheel, which brightness alone cannot manage at readable contrast.
+
+Only the bar changes colour as usage climbs; the percentage beside it stays grey at every level, so nothing outside the bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
 
 Splitting fill from track matters as much as the colour: the unfilled part sits at `#585858` and recedes, where a single-colour bar reads as one solid block and the level is hard to judge.
 
-The identity colours are still dark-terminal-first — `#0087d7` and `#875fd7` sit near 4:1 on white, legible but not comfortable. Swapping those two for `#005f87` and `#5f00af` is the change that makes the whole line work on a light background.
+This is a dark-terminal palette. `#0087d7` and `#875fd7` sit near 4:1 on white — legible but not comfortable; swapping them for `#005f87` and `#5f00af` is the change that makes the whole line work on a light background.
 
 `preview.html` renders the real escape sequences over several terminal themes and recomputes every ratio as you switch backgrounds. Open it locally to check a theme before committing to it.
+
+## A note on the account badge
+
+The signed-in address is on screen the whole time, so it lands in every screenshot and screen share. If you only need to tell two accounts apart, trim it to the local part:
+
+```sh
+account="${account%%@*}"
+```
+
+Drop that line just after the account is read in `statusline.sh`.
 
 ## Customising
 
