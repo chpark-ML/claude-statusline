@@ -23,7 +23,17 @@ mkdir -p "$DEST_DIR"
 # ---- 1. place the script ----------------------------------------------------
 # Prefer the copy sitting next to this installer; fall back to a download so the
 # curl-pipe form works too.
-SELF_DIR=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")
+#
+# BASH_SOURCE only names a real file when this script was run from disk. Piped
+# through bash it is empty (or "bash"), and dirname would resolve to the current
+# working directory — which would silently install whatever statusline.sh
+# happens to be sitting there instead of the released one.
+SELF_DIR=""
+SRC_FILE="${BASH_SOURCE[0]:-}"
+if [ -n "$SRC_FILE" ] && [ -f "$SRC_FILE" ]; then
+  SELF_DIR=$(cd "$(dirname "$SRC_FILE")" && pwd)
+fi
+
 if [ -n "$SELF_DIR" ] && [ -f "$SELF_DIR/statusline.sh" ]; then
   cp "$SELF_DIR/statusline.sh" "$DEST"
   say "installed  $DEST  (from local clone)"
