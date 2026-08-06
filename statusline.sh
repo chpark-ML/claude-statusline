@@ -12,7 +12,8 @@
 # This runs on every status line refresh, so the whole payload is parsed in a
 # single jq call rather than one per field. Without jq it still renders, using
 # grep/sed fallbacks that cover the fields those tools can reach safely.
-STATUSLINE_VERSION="2.0.0"
+#
+# version: 2.0.0
 
 input=$(cat)
 

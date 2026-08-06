@@ -16,6 +16,7 @@ DEST_DIR="${HOME}/.claude"
 DEST="${DEST_DIR}/statusline.sh"
 SETTINGS="${DEST_DIR}/settings.json"
 
+LAST_BACKUP=""
 say() { printf '%s\n' "$*"; }
 warn() { printf '!  %s\n' "$*" >&2; }
 
@@ -24,7 +25,15 @@ warn() { printf '!  %s\n' "$*" >&2; }
 edit_settings() {
   local jq_filter="$1" py_body="$2"
   [ -f "$SETTINGS" ] || printf '{}\n' > "$SETTINGS"
-  cp "$SETTINGS" "$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+
+  # Snapshot the file as it stands right now. The stamp has one-second
+  # resolution, so install followed immediately by uninstall would otherwise
+  # collide and lose the earlier snapshot.
+  local stamp; stamp=$(date +%Y%m%d-%H%M%S)
+  local backup="$SETTINGS.bak-$stamp" n=1
+  while [ -e "$backup" ]; do backup="$SETTINGS.bak-$stamp-$n"; n=$((n + 1)); done
+  cp "$SETTINGS" "$backup"
+  LAST_BACKUP="$backup"
 
   if command -v jq >/dev/null 2>&1; then
     local tmp; tmp=$(mktemp)
@@ -61,8 +70,11 @@ if [ "${1:-}" = "--uninstall" ]; then
     say "not present $DEST"
   fi
 
-  latest=$(ls -1t "$SETTINGS".bak-* 2>/dev/null | head -1)
-  [ -n "$latest" ] && say "" && say "settings backups are kept; the most recent is $latest"
+  say ""
+  say "Settings changed while the status line was installed are untouched — only"
+  say "the statusLine key was removed. A snapshot of the file as it was a moment"
+  say "ago is at:"
+  say "  ${LAST_BACKUP:-(none written)}"
   say ""
   say "done — restart Claude Code to drop the status line"
   exit 0

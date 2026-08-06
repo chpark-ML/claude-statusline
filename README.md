@@ -37,7 +37,9 @@ To put things back:
 ./install.sh --uninstall
 ```
 
-That deletes `~/.claude/statusline.sh` and removes the `statusLine` key from `~/.claude/settings.json`, leaving every other setting untouched. Timestamped backups written on install are kept, so an earlier `settings.json` is always recoverable.
+That deletes `~/.claude/statusline.sh` and removes the `statusLine` key from `~/.claude/settings.json`.
+
+It does not roll the file back. Anything Claude Code changed while the status line was installed — your model, effort level, theme, added permissions — stays exactly as it is; only the one key the installer added is taken out. A timestamped snapshot is written before each edit, so the file as it stood at install time is still on disk if you want it, and those snapshots are never pruned.
 
 ## Requirements
 
