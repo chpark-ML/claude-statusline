@@ -2,11 +2,13 @@
 
 A status line for [Claude Code](https://code.claude.com) that answers one question at a glance: **how much room is left before something stops.**
 
-<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort and account on the first line, then 5-hour and weekly usage gauges, then a token breakdown" width="760">
+<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort and account on the first line, then 5-hour and weekly rows each carrying a quota bar, a countdown, a clock bar and a reset time, then a token breakdown" width="760">
 
-The two rate-limit gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. A bar earns its space for those two because they refill on a clock; context does not, so it sits with the other token figures instead. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
+The two rate-limit gauges share one label column and one format — `label · N% used · bar · time left · bar · when it resets` — so they read down the page as a single scale. Bars earn their space for those two rows because they refill on a clock; context does not, so it sits with the other token figures instead. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
-The bar shifts from green to amber at 75% and to red at 90%. Below, normal and heavy usage on a black terminal, then the same two on a white one:
+Each of those rows carries **two bars of equal width**: how much of the quota is gone, and how much of the window is. Reading one against the other is the point — a quota bar ahead of its clock bar means the window is being spent faster than it refills, and one behind means there is slack. The reset time is last on the row, in the same column on both, so the two are easy to compare or ignore together.
+
+Only the quota bar takes the warning ramp: green to amber at 75%, red at 90%. The clock bar holds one muted blue at every level, because a nearly-elapsed window is good news rather than something to warn about. Below, normal and heavy usage on a black terminal, then the same two on a white one:
 
 <img src="docs/states.svg" alt="The statusline at normal and heavy usage on a black terminal, then the same two on a white terminal" width="760">
 
@@ -91,19 +93,21 @@ Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
 | 👤 account | `~/.claude.json` | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
 
-Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`), each followed by the countdown.
+Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`).
 
-If `rate_limits` is missing, the script falls back to [`ccusage`](https://www.npmjs.com/package/ccusage) for the 5-hour window when it happens to be installed. Installing it is not necessary on current Claude Code versions.
+The clock bar is derived, not reported. The payload says when a window resets but never when it opened, so the start is taken as the reset time minus the window's fixed length — 5 hours and 7 days, the `SPAN_5H` and `SPAN_7D` constants. If `resets_at` is missing or unparseable, the countdown, the clock bar and the reset time all drop together and the row ends after the quota bar; nothing is guessed.
 
 ## Palette
 
-Identity and the token figures carry hue; the gauge bar has its own muted ramp.
+Identity and the token figures carry hue; the gauge bars have their own shades.
 
 <img src="docs/palette.svg" alt="Palette swatches in three groups — identity colours, tokens row colours, and gauge bar shades — with contrast ratios against white and black" width="600">
 
 The four token figures sit on one row, so they are separated by **hue** rather than brightness — every pair is at least 40° apart on the wheel, which brightness alone cannot manage at readable contrast.
 
-Only the bar changes colour as usage climbs; the percentage beside it stays grey at every level, so nothing outside the bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
+Only the quota bar changes colour as usage climbs; the percentage beside it stays grey at every level, so nothing outside that bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
+
+The clock bar sits outside that ramp at `#5f87d7`, one colour at every level, and matches the ramp for weight rather than receding from it — the two bars only tell you anything when read together. It was picked over the nearer `#5f87af`, which is dimmer against the unfilled track (1.9:1 against 2.0:1).
 
 Splitting fill from track matters as much as the colour: the unfilled part sits at `#585858` and recedes, where a single-colour bar reads as one solid block and the level is hard to judge.
 
@@ -123,7 +127,9 @@ account="${account%%@*}"
 
 ## Customising
 
-Everything worth changing sits in the palette block near the top of `statusline.sh`, plus `gauge_color()` for the 75% and 90% thresholds and `BAR_FILL` / `BAR_TRACK` for the bar glyphs. Rows are emitted individually at the bottom of the file — delete a block to drop a row.
+Everything worth changing sits in the palette block near the top of `statusline.sh`, plus `gauge_color()` for the 75% and 90% thresholds, `BAR_FILL` / `BAR_TRACK` for the bar glyphs, and `BAR_W` for their width — both bars share it, which is what makes them comparable. Rows are emitted individually at the bottom of the file — delete a block to drop a row.
+
+To go back to one bar per row, delete the second half of `gauge_row()`, from `[ -n "$rem" ] || return` down.
 
 ## Credits
 

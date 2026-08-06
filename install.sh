@@ -139,7 +139,10 @@ if date -d @0 +%s >/dev/null 2>&1; then say "  date    GNU"; else say "  date   
 # ---- 4. smoke test ----------------------------------------------------------
 say ""
 say "preview"
-out=$(printf '%s' '{"version":"0","workspace":{"current_dir":"'"$HOME"'"},"model":{"display_name":"Opus 5 (1M context)"},"effort":{"level":"high"},"context_window":{"context_window_size":1000000,"current_usage":{"input_tokens":4000,"cache_creation_input_tokens":12000,"cache_read_input_tokens":116410},"total_input_tokens":132410,"total_output_tokens":1219},"rate_limits":{"five_hour":{"used_percentage":31,"resets_at":4102444800},"seven_day":{"used_percentage":2,"resets_at":4102444800}}}' \
+# Reset times are relative to now rather than a fixed far-future stamp, so the
+# preview shows the countdowns and clock bars the way they will actually look.
+now=$(date +%s)
+out=$(printf '%s' '{"version":"0","workspace":{"current_dir":"'"$HOME"'"},"model":{"display_name":"Opus 5 (1M context)"},"effort":{"level":"high"},"context_window":{"context_window_size":1000000,"current_usage":{"input_tokens":4000,"cache_creation_input_tokens":12000,"cache_read_input_tokens":116410},"total_input_tokens":132410,"total_output_tokens":1219},"rate_limits":{"five_hour":{"used_percentage":31,"resets_at":'$(( now + 6480 ))'},"seven_day":{"used_percentage":2,"resets_at":'$(( now + 401400 ))'}}}' \
   | bash "$DEST" 2>&1)
 if [ -n "$out" ]; then
   printf '%s\n' "$out" | sed 's/^/  /'

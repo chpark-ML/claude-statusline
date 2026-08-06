@@ -5,15 +5,15 @@
 # Reads Claude Code's status line JSON on stdin and prints four lines:
 #
 #   📁 dir  ⎇ branch  🤖 model  🔥 effort  👤 account
-#   ⌛ 5-hour   N% used ▰▰▱▱▱▱▱▱▱▱  resets HH:MM · Nh Nm
-#   📅 weekly   N% used ▰▱▱▱▱▱▱▱▱▱  resets M/D HH:MM · Nd Nh
+#   ⌛ 5-hour   N% used ▰▰▱▱▱▱▱▱▱▱   Nh Nm left ▰▰▰▰▱▱▱▱▱▱   resets HH:MM
+#   📅 weekly   N% used ▰▱▱▱▱▱▱▱▱▱   Nd Nh left ▰▰▱▱▱▱▱▱▱▱   resets M/D HH:MM
 #   📊 tokens   in N · out N · cached N · context N% of 1M
 #
 # This runs on every status line refresh, so the whole payload is parsed in a
 # single jq call rather than one per field. Without jq it still renders, using
 # grep/sed fallbacks that cover the fields those tools can reach safely.
 #
-# version: 2.0.0
+# version: 2.1.0
 
 input=$(cat)
 
@@ -63,6 +63,13 @@ CLR_FILL_LOW=71  # #5faf5f  white 2.7 / black 7.8  below 75%
 CLR_FILL_MID=173 # #d7875f  white 2.8 / black 7.5  75% and above
 CLR_FILL_TOP=167 # #d75f5f  white 3.7 / black 5.7  90% and above
 
+# The clock bar sits outside that ramp: a nearly-elapsed window is good news, not
+# a warning, so it holds one hue at every level and lets the quota bar be the only
+# thing on the row that changes colour. Weight matches the ramp rather than
+# receding from it — the two bars are meant to be read against each other. Chosen
+# over the closer #5f87af, which is dimmer against the track (1.9 vs 2.0).
+CLR_FILL_TIME=68 # #5f87d7  white 3.5 / black 5.9  elapsed share of the window
+
 # Escape sequences are built once into plain variables. This script runs on
 # every refresh, and calling a colour function inside $(...) forks a subshell
 # per use — around thirty of them per render before this change.
@@ -79,7 +86,7 @@ C_TRACK=$(esc "$CLR_TRACK")
 C_IN=$(esc "$CLR_TOK_IN");      C_OUT=$(esc "$CLR_TOK_OUT")
 C_CACHE=$(esc "$CLR_TOK_CACHE");C_CTX=$(esc "$CLR_TOK_CTX")
 C_LOW=$(esc "$CLR_FILL_LOW");   C_MID=$(esc "$CLR_FILL_MID")
-C_TOP=$(esc "$CLR_FILL_TOP")
+C_TOP=$(esc "$CLR_FILL_TOP");   C_TIME=$(esc "$CLR_FILL_TIME")
 C_EFF_MAX=$(esc "$CLR_MAGENTA");C_EFF_HIGH=$(esc "$CLR_GREEN")
 C_EFF_MED=$(esc "$CLR_ORANGE")
 
@@ -143,6 +150,13 @@ is_num() { [[ "${1:-}" =~ ^[0-9]+$ ]]; }
 #     instead of fusing into one vertical block.
 BAR_FILL='▰'
 BAR_TRACK='▱'
+BAR_W=10
+
+# How long each rate-limit window runs. Claude Code reports when a window resets
+# but never when it opened, so the start is derived: reset time minus the span.
+# Only used to place the clock bar; the countdown itself needs no span.
+SPAN_5H=18000    # 5 hours
+SPAN_7D=604800   # 7 days
 
 # Filled run and unfilled track are emitted separately so each carries its own
 # colour: the track recedes and the fill is what the eye follows.
@@ -156,20 +170,46 @@ bar_of() {
   BAR="$BAR$RST"
 }
 
-# One aligned gauge row. The percentage stays grey whatever the level — the bar
-# is the only thing that changes colour, so nothing outside it moves.
+# Everything one gauge row needs from a resets_at timestamp: REM is the
+# countdown, ELAPSED the share of the window already gone, WHEN the reset clock.
+# All three come back blank when resets_at did not parse, which drops the whole
+# right-hand half of the row rather than showing a bogus full bar.
+window_clock() {
+  reset_at="$1"; span="$2"
+  REM=""; ELAPSED=""; WHEN=""
+  is_num "$reset_at" || return
+  left=$(( reset_at - now_epoch ))
+  (( left < 0 )) && left=0        # window already lapsed; the payload lags a little
+  (( left > span )) && left=$span # clock skew, or a window longer than we assume
+  REM="$(fmt_remaining "$left") left"
+  ELAPSED=$(( (span - left) * 100 / span ))
+  WHEN="resets $(fmt_reset "$reset_at")"
+}
+
+# One aligned gauge row:
+#
+#   ⌛ 5-hour    42% used ▰▰▰▰▱▱▱▱▱▱   2h 30m left ▰▰▰▰▰▱▱▱▱▱   resets 14:30
+#              └──── quota ─────────┘ └──── clock ───────────┘ └── when ──┘
+#
+# Two bars of equal width, so they can be read against each other: quota ahead of
+# clock means the window is being spent faster than it refills. The percentage
+# stays grey whatever the level, and the clock bar holds one colour, so the quota
+# bar is the only thing on the row that moves.
+#
+# rem_w right-aligns the countdown to the widest one across both rows, which is
+# what puts every reset time in the same column.
 gauge_row() {
-  icon="$1"; label="$2"; used="$3"; reset_at="$4"
-  detail=""
-  if is_num "$reset_at"; then
-    detail="resets $(fmt_reset "$reset_at") · $(fmt_remaining $(( reset_at - now_epoch )))"
-  fi
+  icon="$1"; label="$2"; used="$3"; rem="$4"; elapsed="$5"; when="$6"; rem_w="$7"
   gauge_color "$used"
-  bar_of "$used" 10 "$GC"
-  printf '\n%s %s%-9s%s %s%3d%% used%s %s  %s%s%s' \
+  bar_of "$used" "$BAR_W" "$GC"
+  printf '\n%s %s%-9s%s %s%3d%% used%s %s' \
     "$icon" "$C_DIM" "$label" "$RST" \
-    "$C_DIM" "$used" "$RST" "$BAR" \
-    "$C_DIM" "$detail" "$RST"
+    "$C_DIM" "$used" "$RST" "$BAR"
+  [ -n "$rem" ] || return
+  bar_of "$elapsed" "$BAR_W" "$C_TIME"
+  printf "   %s%${rem_w}s%s %s   %s%s%s" \
+    "$C_DIM" "$rem" "$RST" "$BAR" \
+    "$C_DIM" "$when" "$RST"
 }
 
 # -------------------------------------------------------------- payload fields
@@ -291,10 +331,28 @@ if [ -n "$effort_level" ]; then
 fi
 [ -n "$account" ] && printf '  👤 %s%s%s' "$C_DIM" "$account" "$RST"
 
-# Lines 2-3: the two rate-limit gauges, shortest window first. A bar earns its
+# Lines 2-3: the two rate-limit gauges, shortest window first. Bars earn their
 # space here because both windows refill on a clock.
-is_num "$rl5_pct" && gauge_row '⌛' '5-hour' "$rl5_pct" "${rl5_reset:-}"
-is_num "$rl7_pct" && gauge_row '📅' 'weekly' "$rl7_pct" "${rl7_reset:-}"
+#
+# Both rows are worked out before either is printed: the reset column can only be
+# lined up once the widest countdown across the two of them is known.
+rl5_rem=""; rl5_elapsed=""; rl5_when=""
+rl7_rem=""; rl7_elapsed=""; rl7_when=""
+if is_num "$rl5_pct"; then
+  window_clock "${rl5_reset:-}" "$SPAN_5H"
+  rl5_rem="$REM"; rl5_elapsed="$ELAPSED"; rl5_when="$WHEN"
+fi
+if is_num "$rl7_pct"; then
+  window_clock "${rl7_reset:-}" "$SPAN_7D"
+  rl7_rem="$REM"; rl7_elapsed="$ELAPSED"; rl7_when="$WHEN"
+fi
+rem_w=${#rl5_rem}
+(( ${#rl7_rem} > rem_w )) && rem_w=${#rl7_rem}
+
+is_num "$rl5_pct" && \
+  gauge_row '⌛' '5-hour' "$rl5_pct" "$rl5_rem" "$rl5_elapsed" "$rl5_when" "$rem_w"
+is_num "$rl7_pct" && \
+  gauge_row '📅' 'weekly' "$rl7_pct" "$rl7_rem" "$rl7_elapsed" "$rl7_when" "$rem_w"
 
 # Line 4: token breakdown, sharing the label column with the gauges. Context
 # lives here rather than in a gauge of its own — it is the same family of
