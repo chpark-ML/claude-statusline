@@ -6,9 +6,11 @@ A status line for [Claude Code](https://code.claude.com) that answers one questi
 
 Three consumption gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
-The gauges change colour as they fill, at 75% and again at 90%:
+Gauges change colour as they fill, at 75% and again at 90%. Below, the same line at normal and critical usage, on a black and a white terminal:
 
-<img src="docs/states.svg" alt="The same statusline in three states: all gauges green; the 5-hour gauge peach at 78 percent; context and 5-hour salmon at 96 percent" width="760">
+<img src="docs/states.svg" alt="The statusline at normal and critical usage, each rendered on a black and on a white terminal background" width="760">
+
+The light panels are not a bug. The palette is tuned for a dark terminal, and on white the status colours drop below a 3:1 contrast ratio — see [Palette](#palette) for the swap that fixes it.
 
 ## Install
 
