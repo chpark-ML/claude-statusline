@@ -27,7 +27,7 @@ Or standalone:
 curl -fsSL https://raw.githubusercontent.com/chpark-ML/claude-statusline/main/install.sh | bash
 ```
 
-Restart Claude Code afterwards. The installer merges one key into `~/.claude/settings.json` and backs the file up first — your existing `model`, `permissions`, and plugin settings are left alone.
+Restart Claude Code afterwards.
 
 The standalone form is also how you set up a server: run that one line over ssh and you are done. On a host with no outbound network access, copy `statusline.sh` and `install.sh` across yourself — the installer prefers the copy next to it and skips the download.
 
@@ -37,9 +37,39 @@ To put things back:
 ./install.sh --uninstall
 ```
 
-That deletes `~/.claude/statusline.sh` and removes the `statusLine` key from `~/.claude/settings.json`.
+Both directions are described in detail under [What install and uninstall touch](#what-install-and-uninstall-touch).
 
-It does not roll the file back. Anything Claude Code changed while the status line was installed — your model, effort level, theme, added permissions — stays exactly as it is; only the one key the installer added is taken out. A timestamped snapshot is written before each edit, so the file as it stood at install time is still on disk if you want it, and those snapshots are never pruned.
+## What install and uninstall touch
+
+Everything happens inside `~/.claude`. Nothing is written elsewhere, nothing needs `sudo`, and no shell profile or `PATH` is modified.
+
+**`./install.sh`**
+
+1. Creates `~/.claude` if it is missing.
+2. Writes `~/.claude/statusline.sh` and makes it executable. The copy comes from the file next to the installer when run from a clone, and from a download otherwise. If the download fails the script stops here with exit 1, before `settings.json` is touched at all.
+3. Snapshots `~/.claude/settings.json` to `settings.json.bak-YYYYMMDD-HHMMSS`. A counter is appended if that name is taken, so a second run in the same second cannot overwrite the first snapshot. An absent `settings.json` is created as `{}` first.
+4. Sets one key in that file, through `jq` or `python3`:
+
+   ```json
+   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "padding": 0 }
+   ```
+
+   The file is parsed and re-serialised, never replaced. Every other key — `model`, `permissions`, `env`, plugins, anything Claude Code itself put there — is carried across untouched. If neither tool is available the file is left alone and the key is printed for you to paste.
+5. Prints the bash, `jq` and `date` it found, then renders one line from a synthetic payload so a broken install shows up here rather than in the UI.
+
+**`./install.sh --uninstall`**
+
+1. Snapshots `settings.json` the same way.
+2. Deletes the `statusLine` key, and only that key.
+3. Deletes `~/.claude/statusline.sh`.
+
+It does not roll the file back. Anything Claude Code changed while the status line was installed — model, effort level, theme, added permissions — stays exactly as it is. Running it twice is harmless.
+
+**Not touched by either**
+
+`~/.claude.json` is only ever read, at render time, for the account address; the installer never opens it. Snapshots are never pruned, so repeated installs accumulate `settings.json.bak-*` files that you can delete whenever you like.
+
+Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `main`.
 
 ## Requirements
 
