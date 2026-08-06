@@ -308,6 +308,10 @@ if [ -f "$HOME/.claude.json" ]; then
     account=$(grep -o '"emailAddress"[[:space:]]*:[[:space:]]*"[^"]*"' "$HOME/.claude.json" \
       | head -1 | sed 's/.*:[[:space:]]*"\([^"]*\)".*/\1/')
   fi
+  # Local part only. The badge exists to tell accounts apart, which the name
+  # already does, and the full address would otherwise sit in every screenshot
+  # and screen share. Delete this line to show the whole address.
+  account="${account%%@*}"
 fi
 
 # ---- ccusage fallback (only when native rate_limits is unavailable) ----

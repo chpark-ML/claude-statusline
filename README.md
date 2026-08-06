@@ -49,7 +49,7 @@ The standalone form is also how you set up a server: run that one line over ssh 
 | 📅 `weekly` | `rate_limits.seven_day` | Same |
 | 📊 `tokens` | `context_window.current_usage` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window |
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
-| 👤 account | `~/.claude.json` | The signed-in address. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
+| 👤 account | `~/.claude.json` | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
 
 Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`), each followed by the countdown.
 
@@ -71,15 +71,15 @@ This is a dark-terminal palette. `#0087d7` and `#875fd7` sit near 4:1 on white �
 
 `preview.html` renders the real escape sequences over several terminal themes and recomputes every ratio as you switch backgrounds. Open it locally to check a theme before committing to it.
 
-## A note on the account badge
+## The account badge
 
-The signed-in address is on screen the whole time, so it lands in every screenshot and screen share. If you only need to tell two accounts apart, trim it to the local part:
+Only the local part of the address is shown — `jane.doe`, not `jane.doe@example.com`. The badge exists to tell accounts apart, which the name already does, and the full address would otherwise sit in every screenshot and screen share.
+
+To show the whole address, delete this line from `statusline.sh`:
 
 ```sh
 account="${account%%@*}"
 ```
-
-Drop that line just after the account is read in `statusline.sh`.
 
 ## Customising
 
