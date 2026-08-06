@@ -1,7 +1,6 @@
 #!/bin/bash
-# Based on cc-statusline v1.4.0 (https://www.npmjs.com/package/@chongdashu/cc-statusline)
-# Locally modified: effort badge, native rate_limits gauges, dual-background palette.
-# Regenerating with `npx @chongdashu/cc-statusline init` will overwrite these changes.
+# claude-statusline — https://github.com/chpark-ML/claude-statusline
+# Derived from cc-statusline v1.4.0 by Chong-U Lim (MIT). See LICENSE.
 STATUSLINE_VERSION="1.4.0+local"
 
 input=$(cat)
@@ -298,7 +297,7 @@ if [ -n "$git_branch" ]; then
 fi
 printf '  🤖 %s%s%s' "$(c "$CLR_PURPLE")" "$model_name" "$(rst)"
 if [ -n "$effort_level" ] && [ "$effort_level" != "null" ]; then
-  printf '  🎚️ %s%s%s' "$(effort_color)" "$effort_level" "$(rst)"
+  printf '  🔥 %s%s%s' "$(effort_color)" "$effort_level" "$(rst)"
 fi
 if [ -n "$cc_version" ] && [ "$cc_version" != "null" ]; then
   printf '  📟 %sv%s%s' "$(dim)" "$cc_version" "$(rst)"
@@ -309,9 +308,9 @@ printf '  🕐 %s%s%s' "$(dim)" "$(date +'%H:%M:%S')" "$(rst)"
 
 # Lines 2-4: three aligned consumption gauges, shortest window first
 if [ -n "$context_used" ]; then
-  printf '\n%s' "$(gauge_row '🧠' 'context' "$context_used" "$context_detail")"
+  printf '\n%s' "$(gauge_row '💬' 'context' "$context_used" "$context_detail")"
 else
-  printf '\n🧠 %s%-9s%s %sTBD%s' "$(dim)" 'context' "$(rst)" "$(dim)" "$(rst)"
+  printf '\n💬 %s%-9s%s %sTBD%s' "$(dim)" 'context' "$(rst)" "$(dim)" "$(rst)"
 fi
 
 if [ -n "$rl5_pct" ]; then

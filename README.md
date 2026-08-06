@@ -2,15 +2,13 @@
 
 A status line for [Claude Code](https://code.claude.com) that answers one question at a glance: **how much room is left before something stops.**
 
-```
-📁 ~/work/api-server  🌿 feat/parser  🤖 Opus 5 (1M context)  🎚️ high  📟 v2.1.223  🕐 11:34:07
-🧠 context    13% used █░░░░░░░░░  132,410 / 1,000,000 tok
-⌛ 5-hour     31% used ███░░░░░░░  resets 13:34 · 2h 0m
-📅 weekly      2% used ░░░░░░░░░░  resets 8/11 03:09 · 4d 15h
-📊 tokens    in 132,410 · out 1,219 · cached 128,410
-```
+<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort, version and clock on the first line, then context, 5-hour and weekly usage gauges, then a token breakdown" width="760">
 
 Three consumption gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
+
+The gauges change colour as they fill, at 75% and again at 90%:
+
+<img src="docs/states.svg" alt="The same statusline in three states: all gauges green; the 5-hour gauge peach at 78 percent; context and 5-hour salmon at 96 percent" width="760">
 
 ## Install
 
@@ -50,11 +48,11 @@ To roll several servers at once:
 
 | Row | Source | Notes |
 |---|---|---|
-| 🧠 `context` | `context_window.current_usage` | Input + cache creation + cache read against the model's window |
+| 💬 `context` | `context_window.current_usage` | Input + cache creation + cache read against the model's window |
 | ⌛ `5-hour` | `rate_limits.five_hour` | Claude.ai Pro/Max only, and only after the session's first API response |
 | 📅 `weekly` | `rate_limits.seven_day` | Same |
 | 📊 `tokens` | `context_window.total_*` | A **current-context snapshot**, not session totals — `in` already includes cache reads, and `cached` shows how much of it came from cache |
-| 🎚️ effort | `effort.level` | Absent on models without a reasoning-effort parameter |
+| 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
 | 🕐 clock | render time | The rows above are a snapshot from the last refresh tick; this tells you how fresh it is |
 
 Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`), each followed by the countdown.
@@ -63,19 +61,11 @@ If `rate_limits` is missing, the script falls back to [`ccusage`](https://www.np
 
 ## Palette
 
-Tuned for a **dark terminal**. Contrast ratios are against white / black:
+Tuned for a **dark terminal**. Ratios shown are against black:
 
-| Colour | Role | White | Black |
-|---|---|---:|---:|
-| `#0087d7` | directory, input tokens | 3.9 | 5.5 |
-| `#875fd7` | model, output tokens | 4.5 | 4.7 |
-| `#d700d7` | effort `max` / `xhigh` | 4.3 | 4.9 |
-| `#808080` | labels, versions, chrome | 4.0 | 5.3 |
-| `#00af5f` | git branch, low usage | 2.9 | 7.3 |
-| `#ffaf5f` | warning, 75% and above | 1.8 | 11.6 |
-| `#ff8787` | critical, 90% and above | 2.3 | 9.1 |
+<img src="docs/palette.svg" alt="Seven palette swatches with hex codes, roles and contrast ratios against a black background" width="560">
 
-The bottom three are deliberately bright and desaturated: strong separation on a dark ground, bought at the cost of light-background legibility. **On a white terminal they fall below 3:1 and become hard to read.** Swap them at the top of `statusline.sh` for `#5f875f`, `#af5f00`, and `#d70000` if you need a palette that survives both backgrounds.
+On a white terminal the last three fall below 3:1 — `#00af5f` to 2.9, `#ffaf5f` to 1.8, `#ff8787` to 2.3 — and become hard to read. That is the deliberate trade: bright, desaturated status colours separate strongly on a dark ground at the cost of light-background legibility. Swap them at the top of `statusline.sh` for `#5f875f`, `#af5f00`, and `#d70000` if you need a palette that survives both.
 
 `preview.html` renders the real escape sequences over several terminal themes and recomputes every ratio as you switch backgrounds. Open it locally to check a theme before committing to it.
 
