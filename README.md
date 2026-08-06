@@ -6,11 +6,11 @@ A status line for [Claude Code](https://code.claude.com) that answers one questi
 
 Three consumption gauges share one label column and one format — `label · N% used · bar · when it resets` — so they read down the page as a single scale. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
-Gauges change colour as they fill, at 75% and again at 90%. Below, normal and critical usage on a black terminal, then the same two on a white one:
+The gauge bar brightens as it fills, stepping up at 75% and again at 90%. Below, normal and critical usage on a black terminal, then the same two on a white one:
 
 <img src="docs/states.svg" alt="The statusline at normal and critical usage on a black terminal, then the same two on a white terminal" width="760">
 
-The light panels are not a bug. The palette is tuned for a dark terminal, and on white the status colours drop below a 3:1 contrast ratio — see [Palette](#palette) for the swap that fixes it.
+The light panels are not a bug. The palette is tuned for a dark terminal — see [Palette](#palette) for the change that fixes it.
 
 ## Install
 
@@ -45,6 +45,7 @@ To roll several servers at once:
 | **jq** | required for the context and rate-limit gauges. Without it the line still renders, but those rows drop out |
 | **git** | optional; the branch badge appears only inside a repository |
 | **date** | GNU or BSD, detected at startup |
+| **font** | the bar uses U+25B0/U+25B1 and the branch mark is U+2387, all in widely shipped Unicode blocks — no Nerd Font needed |
 
 ## What each row shows
 
@@ -63,17 +64,19 @@ If `rate_limits` is missing, the script falls back to [`ccusage`](https://www.np
 
 ## Palette
 
-Tuned for a **dark terminal**. Ratios shown are against black:
+Identity keeps its colours; the gauges do not.
 
-<img src="docs/palette.svg" alt="Seven palette swatches with hex codes, roles and contrast ratios against a black background" width="560">
+<img src="docs/palette.svg" alt="Palette swatches in two groups: coloured identity entries, and achromatic gauge shades" width="580">
 
-On a white terminal the last three fall below 3:1 — `#00af5f` to 2.9, `#ffaf5f` to 1.8, `#ff8787` to 2.3 — and become hard to read. That is the deliberate trade: bright, desaturated status colours separate strongly on a dark ground at the cost of light-background legibility. Swap them at the top of `statusline.sh` for `#5f875f`, `#af5f00`, and `#d70000` if you need a palette that survives both.
+Three coloured bars stacked under a coloured first line turned the status line into noise, so escalation is encoded as **brightness** instead: the filled run goes `#8a8a8a` → `#bcbcbc` → `#ffffff` as it crosses 75% and 90%, against a track that stays at `#585858`. Splitting fill from track matters more than the colour does — without it the bar reads as one solid block and the level is hard to judge.
+
+This is a dark-terminal palette. On white the gauge shades invert into near-invisibility and the identity colours drop below 3:1. Flipping the gauge ramp (`#d0d0d0` → `#767676` → `#000000`, track `#e0e0e0`) is the change that makes it work on a light background.
 
 `preview.html` renders the real escape sequences over several terminal themes and recomputes every ratio as you switch backgrounds. Open it locally to check a theme before committing to it.
 
 ## Customising
 
-Everything worth changing sits in the first 40 lines of `statusline.sh`: the seven palette entries, and `gauge_color()`, which sets the 75% and 90% thresholds. Rows are emitted individually near the bottom of the file — delete a `printf` block to drop a row.
+Everything worth changing sits in the first 40 lines of `statusline.sh`: the palette, `gauge_color()` for the 75% and 90% thresholds, and `BAR_FILL` / `BAR_TRACK` for the bar glyphs. Rows are emitted individually near the bottom of the file — delete a `printf` block to drop a row.
 
 ## Credits
 

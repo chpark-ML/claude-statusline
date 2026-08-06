@@ -15,37 +15,33 @@ fi
 use_color=1
 [ -n "$NO_COLOR" ] && use_color=0
 
-# 256-color palette, tuned for a dark terminal. Contrast ratio against a white
-# and a black background is noted per entry as (white / black).
+# 256-color palette for a dark terminal. Contrast against black in brackets.
 #
-# The structural entries below are mid-tone and hold up on either background.
-# The three status colors are deliberately pastel per request, which buys strong
-# separation on dark grounds at the cost of white-background legibility — see
-# the note under them before reusing this palette on a light theme.
-CLR_BLUE=32      # #0087d7   3.9 /  5.5  directory
-CLR_PURPLE=98    # #875fd7   4.5 /  4.7  model
-CLR_MAGENTA=164  # #d700d7   4.3 /  4.9  max/xhigh effort
-CLR_GRAY=244     # #808080   4.0 /  5.3  versions, labels, chrome
+# Identity — what and where. These carry hue.
+CLR_BLUE=32      # #0087d7  [ 5.5]  directory, input tokens
+CLR_PURPLE=98    # #875fd7  [ 4.7]  model, output tokens
+CLR_GREEN=35     # #00af5f  [ 7.3]  git branch, effort at high
+CLR_ORANGE=215   # #ffaf5f  [11.6]  effort at medium
+CLR_MAGENTA=164  # #d700d7  [ 4.9]  effort at max / xhigh
+CLR_GRAY=244     # #808080  [ 5.3]  labels, version, clock, trailing detail
 
-CLR_GREEN=35     # #00af5f   2.9 /  7.3  git branch, low-consumption gauge
-CLR_ORANGE=215   # #ffaf5f   1.8 / 11.6  warning gauge (peach)
-CLR_RED=210      # #ff8787   2.3 /  9.1  critical gauge (salmon)
-# Peach and salmon sit ~30 degrees apart on the hue wheel, so warning still
-# reads as distinct from critical despite both being desaturated. On a white
-# terminal all three drop below 3:1; the saturated equivalents that survive a
-# light background are 130 (#af5f00) and 160 (#d70000) for the warm pair, and
-# 65 (#5f875f) for the green.
+# Gauges are deliberately achromatic: three rows of coloured bar competing with
+# the identity colours above turned the line into noise. Escalation is encoded
+# as brightness instead, which still reads at a glance without adding hue.
+CLR_TRACK=240    # #585858  [ 3.0]  unfilled track — present but recedes
+CLR_FILL_LOW=245 # #8a8a8a  [ 5.6]  below 75%
+CLR_FILL_MID=250 # #bcbcbc  [11.1]  75% and above
+CLR_FILL_TOP=231 # #ffffff  [21.0]  90% and above
 
 c() { if [ "$use_color" -eq 1 ]; then printf '\033[38;5;%sm' "$1"; fi; }
 rst() { if [ "$use_color" -eq 1 ]; then printf '\033[0m'; fi; }
 dim() { if [ "$use_color" -eq 1 ]; then printf '\033[38;5;%sm' "$CLR_GRAY"; fi; }
 
-# Pick a gauge color from consumption (higher is worse), matching how Claude
-# Code itself reports these as a used percentage.
+# Colour of the filled part of a gauge — brighter the fuller it is.
 gauge_color() {
-  if   [ "$1" -ge 90 ]; then c "$CLR_RED"
-  elif [ "$1" -ge 75 ]; then c "$CLR_ORANGE"
-  else                       c "$CLR_GREEN"
+  if   [ "$1" -ge 90 ]; then c "$CLR_FILL_TOP"
+  elif [ "$1" -ge 75 ]; then c "$CLR_FILL_MID"
+  else                       c "$CLR_FILL_LOW"
   fi
 }
 
@@ -97,13 +93,27 @@ fmt_remaining() {
 }
 
 # ---- formatting helpers ----
+# Bar glyphs are U+25B0/U+25B1. Two properties matter and rule out the usual
+# full/light block pair:
+#   - Both are East Asian Width "Neutral", so the bar is 10 columns in every
+#     locale. U+2588 is "Ambiguous" while U+2591 is "Neutral", so that pair
+#     grows from 10 to 20 columns as it fills on a CJK-configured terminal.
+#   - Neither paints the full cell height, so bars on adjacent rows keep a gap
+#     instead of fusing into one vertical block.
+BAR_FILL='▰'
+BAR_TRACK='▱'
+
+# Emits the filled run and the unfilled track separately so each can carry its
+# own colour: the track stays dim and the fill is what the eye follows.
 progress_bar() {
-  pct="${1:-0}"; width="${2:-10}"
+  pct="${1:-0}"; width="${2:-10}"; fill_color="${3:-}"
   [[ "$pct" =~ ^[0-9]+$ ]] || pct=0; ((pct<0))&&pct=0; ((pct>100))&&pct=100
   filled=$(( pct * width / 100 )); empty=$(( width - filled ))
-  # Solid vs light-shade blocks read as a filled bar on either background.
-  for ((i=0;i<filled;i++)); do printf '█'; done
-  for ((i=0;i<empty;i++)); do printf '░'; done
+  printf '%s' "$fill_color"
+  for ((i=0;i<filled;i++)); do printf '%s' "$BAR_FILL"; done
+  printf '%s' "$(c "$CLR_TRACK")"
+  for ((i=0;i<empty;i++)); do printf '%s' "$BAR_TRACK"; done
+  printf '%s' "$(rst)"
 }
 
 # thousands separators: 203000 -> 203,000
@@ -112,9 +122,10 @@ fmt_num() { echo "$1" | sed -e :a -e 's/\(.*[0-9]\)\([0-9]\{3\}\)/\1,\2/;ta'; }
 # One aligned gauge row: icon, padded label, used %, bar, trailing detail.
 gauge_row() {
   icon="$1"; label="$2"; used="$3"; detail="$4"
-  printf '%s %s%-9s%s %s%3d%% used %s%s  %s%s%s' \
+  gc="$(gauge_color "$used")"
+  printf '%s %s%-9s%s %s%3d%% used%s %s  %s%s%s' \
     "$icon" "$(dim)" "$label" "$(rst)" \
-    "$(gauge_color "$used")" "$used" "$(progress_bar "$used" 10)" "$(rst)" \
+    "$gc" "$used" "$(rst)" "$(progress_bar "$used" 10 "$gc")" \
     "$(dim)" "$detail" "$(rst)"
 }
 
@@ -293,7 +304,9 @@ fi
 # Line 1: identity — where, what model, how hard it is thinking
 printf '📁 %s%s%s' "$(c "$CLR_BLUE")" "$current_dir" "$(rst)"
 if [ -n "$git_branch" ]; then
-  printf '  🌿 %s%s%s' "$(c "$CLR_GREEN")" "$git_branch" "$(rst)"
+  # U+2387 is the branch mark shell prompt themes have settled on. It is a plain
+  # symbol rather than an emoji, so it takes the branch colour like the text.
+  printf '  %s⎇%s %s%s%s' "$(dim)" "$(rst)" "$(c "$CLR_GREEN")" "$git_branch" "$(rst)"
 fi
 printf '  🤖 %s%s%s' "$(c "$CLR_PURPLE")" "$model_name" "$(rst)"
 if [ -n "$effort_level" ] && [ "$effort_level" != "null" ]; then
