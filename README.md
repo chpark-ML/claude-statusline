@@ -2,7 +2,7 @@
 
 A status line for [Claude Code](https://code.claude.com) that answers one question at a glance: **how much room is left before something stops.**
 
-<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort and account on the first line, then 5-hour and weekly rows each carrying a quota bar, a countdown, a clock bar and a reset time, then a token breakdown" width="760">
+<img src="docs/statusline.svg" alt="Statusline showing directory, branch, model, effort and account on the first line, then 5-hour and weekly rows each carrying a quota bar, a countdown, a clock bar and a reset time, then a token breakdown, then the session's most recent prompt" width="760">
 
 The two rate-limit gauges share one label column and one format — `label · N% used · bar · time left · bar · when it resets` — so they read down the page as a single scale. Bars earn their space for those two rows because they refill on a clock; context does not, so it sits with the other token figures instead. Everything comes from the JSON Claude Code already pipes to the status line; no external usage tracker is required.
 
