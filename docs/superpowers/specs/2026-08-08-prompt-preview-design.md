@@ -4,7 +4,7 @@ A fifth status line row showing the most recent prompt of the current session, s
 the question being worked on stays visible after it has scrolled away.
 
 ```
-📁 ~/projects/claude-statusline  ⎇ main  🤖 Opus 5 (1M context)  🔥 high  👤 changhyun.park
+📁 ~/projects/claude-statusline  ⎇ main  🤖 Opus 5 (1M context)  🔥 high  👤 jane.doe
 ⌛ 5-hour   31% used ▰▰▰▱▱▱▱▱▱▱   1h 48m left ▰▰▰▰▰▰▱▱▱▱   resets 17:36
 📅 weekly    2% used ▰▱▱▱▱▱▱▱▱▱   4d 15h left ▰▰▰▱▱▱▱▱▱▱   resets 8/13 07:18
 📊 tokens   in 4,000 · out 1,219 · cached 128,410 · context 13% of 1M
