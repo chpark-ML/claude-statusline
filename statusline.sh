@@ -158,6 +158,12 @@ BAR_W=10
 SPAN_5H=18000    # 5 hours
 SPAN_7D=604800   # 7 days
 
+# How far back to read the transcript for the newest prompt. Those files reach
+# tens of megabytes, while the record sits a few hundred bytes from the end —
+# 25 KB at worst across the transcripts this was measured against. Reading a
+# fixed window keeps the cost flat however large the session grows.
+PROMPT_TAIL=131072
+
 # Filled run and unfilled track are emitted separately so each carries its own
 # colour: the track recedes and the fill is what the eye follows.
 bar_of() {
@@ -228,7 +234,8 @@ if [ "$HAS_JQ" -eq 1 ]; then
   # tab because bash collapses runs of whitespace separators, which would shift
   # every field after an empty one.
   IFS=$'\037' read -r current_dir model_name effort_level context_size \
-      cu_in cu_out cu_cc cu_cr total_out rl5_used rl5_reset rl7_used rl7_reset <<< "$(
+      cu_in cu_out cu_cc cu_cr total_out rl5_used rl5_reset rl7_used rl7_reset \
+      transcript_path <<< "$(
     echo "$input" | jq -r '
       [ (.workspace.current_dir // .cwd // "unknown"),
         (.model.display_name // "Claude"),
@@ -242,7 +249,8 @@ if [ "$HAS_JQ" -eq 1 ]; then
         (.rate_limits.five_hour.used_percentage // ""),
         (.rate_limits.five_hour.resets_at // ""),
         (.rate_limits.seven_day.used_percentage // ""),
-        (.rate_limits.seven_day.resets_at // "")
+        (.rate_limits.seven_day.resets_at // ""),
+        (.transcript_path // "")
       ] | map(tostring) | join("")' 2>/dev/null
   )"
 else
@@ -318,6 +326,25 @@ if [ -f "$HOME/.claude.json" ]; then
   account="${account%%@*}"
 fi
 
+# The prompt this session is working on. Claude Code appends a last-prompt
+# record on every submission and normalises the value on the way in — newlines
+# folded to spaces, trimmed, cut at 200 characters with an ellipsis — so the
+# field is already a one-line preview and needs no reshaping here.
+#
+# jq parses each candidate line itself rather than trusting the grep, which is
+# only a prefilter. `last-prompt` is ordinary text as far as a transcript is
+# concerned, and a session that discusses this feature carries it in message
+# content; raw mode also discards the half line tail leaves at the head of the
+# window. Set STATUSLINE_NO_PROMPT to drop the row.
+prompt_text=""
+if [ -z "${STATUSLINE_NO_PROMPT:-}" ] && [ -r "${transcript_path:-}" ]; then
+  if [ "$HAS_JQ" -eq 1 ]; then
+    prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" | grep 'last-prompt' \
+      | jq -Rr 'fromjson? | select(.type == "last-prompt") | .lastPrompt // empty' 2>/dev/null \
+      | tail -1)
+  fi
+fi
+
 # ----------------------------------------------------------------- rendering
 
 # Line 1: identity
@@ -374,5 +401,16 @@ if is_num "$in_tokens" || is_num "$out_tokens" || [ -n "$context_used" ]; then
 
   printf '\n%s' "$line"
 fi
+
+# Line 5: the prompt this session is working on, so the question survives
+# scrolling out of view. Grey like the account badge — context to recall rather
+# than a figure to watch, which leaves the quota bar as the only thing on the
+# status line that changes colour. Nothing is truncated here: Claude Code renders
+# every row with wrap="truncate", cutting at the terminal width and appending the
+# ellipsis itself, and that width is neither in the payload nor reachable without
+# a tty. The text is a printf argument, never the format, so a % in a prompt is
+# printed rather than interpreted.
+[ -n "$prompt_text" ] && \
+  printf '\n💬 %s%-9s%s %s%s%s' "$C_DIM" 'prompt' "$RST" "$C_DIM" "$prompt_text" "$RST"
 
 printf '\n'

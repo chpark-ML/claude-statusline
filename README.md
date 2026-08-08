@@ -90,6 +90,7 @@ Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `
 | ⌛ `5-hour` | `rate_limits.five_hour` | Claude.ai Pro/Max only, and only after the session's first API response |
 | 📅 `weekly` | `rate_limits.seven_day` | Same |
 | 📊 `tokens` | `context_window.current_usage` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window |
+| 💬 `prompt` | `transcript_path` | The session's most recent prompt. Claude Code stores it already folded to one line and cut at 200 characters, so the row is a read rather than a reformat — about 8 ms per refresh whatever the transcript's size |
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
 | 👤 account | `~/.claude.json` | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
 
@@ -124,6 +125,17 @@ To show the whole address, delete this line from `statusline.sh`:
 ```sh
 account="${account%%@*}"
 ```
+
+The same reasoning applies harder to the prompt row, which puts whatever you last
+typed into every screenshot and screen share. It is on by default because that is
+what makes it useful, but one variable turns it off:
+
+```sh
+STATUSLINE_NO_PROMPT=1
+```
+
+Set it wherever Claude Code picks up your environment, or delete the `💬 prompt`
+block at the bottom of `statusline.sh`.
 
 ## Customising
 
