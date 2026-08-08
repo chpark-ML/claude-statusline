@@ -2,12 +2,13 @@
 # claude-statusline — https://github.com/chpark-ML/claude-statusline
 # Derived from cc-statusline v1.4.0 by Chong-U Lim (MIT). See LICENSE.
 #
-# Reads Claude Code's status line JSON on stdin and prints four lines:
+# Reads Claude Code's status line JSON on stdin and prints five lines:
 #
 #   📁 dir  ⎇ branch  🤖 model  🔥 effort  👤 account
 #   ⌛ 5-hour   N% used ▰▰▱▱▱▱▱▱▱▱   Nh Nm left ▰▰▰▰▱▱▱▱▱▱   resets HH:MM
 #   📅 weekly   N% used ▰▱▱▱▱▱▱▱▱▱   Nd Nh left ▰▰▱▱▱▱▱▱▱▱   resets M/D HH:MM
-#   📊 tokens   in N · out N · cached N · context N% of 1M
+#   📊 tokens   in N · out N · cached N · context N% of 1M · $N.NN
+#   💬 prompt   the session's most recent prompt
 #
 # This runs on every status line refresh, so the whole payload is parsed in a
 # single jq call rather than one per field. Without jq it still renders, using
@@ -367,9 +368,16 @@ if [ -z "${STATUSLINE_NO_PROMPT:-}" ] && [ -r "${transcript_path:-}" ]; then
     # is matched at the start of the line: without jq to validate a candidate,
     # anchoring is what keeps a transcript that quotes this string in message
     # content from winning.
+    #
+    # The newest record is picked after the extraction rather than before it,
+    # which is what makes this branch agree with the jq one. Claude Code also
+    # writes last-prompt records carrying no lastPrompt key at all — around 1%
+    # of them — and selecting the line first would hand the extraction a record
+    # with nothing in it and drop the row, where jq skips it and falls back to
+    # the last real prompt.
     prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" \
-      | grep '^{"type":"last-prompt"' | tail -1 \
-      | grep -oE '"lastPrompt":"([^"\\]|\\.)*"' \
+      | grep '^{"type":"last-prompt"' \
+      | grep -oE '"lastPrompt":"([^"\\]|\\.)*"' | tail -1 \
       | sed 's/^"lastPrompt":"//; s/"$//; s/\\"/"/g; s/\\\\/\\/g')
   fi
 fi

@@ -56,7 +56,7 @@ Everything happens inside `~/.claude`, apart from the short-lived temporary file
    "statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "padding": 0 }
    ```
 
-   The file is parsed and re-serialised, never replaced. The rewrite goes through a `mktemp` file before replacing the original. Every other key — `model`, `permissions`, `env`, plugins, anything Claude Code itself put there — is carried across untouched. If neither tool is available the file is left alone and the key is printed for you to paste.
+   The file is parsed and re-serialised, never replaced. With `jq` the rewrite goes through a `mktemp` file before replacing the original; the `python3` path rewrites the file in place, which is what the snapshot in step 3 is for. Every other key — `model`, `permissions`, `env`, plugins, anything Claude Code itself put there — is carried across untouched. If neither tool is available the file is left alone and the key is printed for you to paste.
 5. Prints the bash, `jq` and `date` it found, then renders one line from a synthetic payload so a broken install shows up here rather than in the UI.
    That payload needs a transcript for the prompt row, so a one-line fixture is written with `mktemp` and deleted as soon as the preview has rendered.
 
