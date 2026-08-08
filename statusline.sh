@@ -172,6 +172,12 @@ SPAN_7D=604800   # 7 days
 # fixed window keeps the cost flat however large the session grows.
 PROMPT_TAIL=131072
 
+# Both prompt parsers read that same window and take the newest match. Naming it
+# leaves the two pipelines differing only in the part that genuinely differs —
+# how a candidate line is judged to be a real record — and it lives here, beside
+# the byte count, so the bound and its only use are read together.
+prompt_window() { tail -c "$PROMPT_TAIL" "$1"; }
+
 # Filled run and unfilled track are emitted separately so each carries its own
 # colour: the track recedes and the fill is what the eye follows.
 bar_of() {
@@ -314,18 +320,29 @@ fi
 
 # Rate limits. used_percentage is a float; round it, and only trust values that
 # actually parsed — a failed extraction must hide the gauge, not show a bogus 0%.
+#
+# Every awk here runs under LC_ALL=C, which is load-bearing rather than tidy. The
+# payload always writes a decimal point, but awk parses numbers with the locale's
+# radix: in a decimal-comma locale BSD awk does not see "31.7" as a number at
+# all, so `r > 100` compares strings, "31.7" sorts above "100", and every gauge
+# clamps to a red, full 100% at 2% real usage.
 rl5_pct=""; rl7_pct=""
-[[ "${rl5_used:-}" =~ ^[0-9.]+$ ]] && rl5_pct=$(echo "$rl5_used" | awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
-[[ "${rl7_used:-}" =~ ^[0-9.]+$ ]] && rl7_pct=$(echo "$rl7_used" | awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
+[[ "${rl5_used:-}" =~ ^[0-9.]+$ ]] && rl5_pct=$(echo "$rl5_used" | LC_ALL=C awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
+[[ "${rl7_used:-}" =~ ^[0-9.]+$ ]] && rl7_pct=$(echo "$rl7_used" | LC_ALL=C awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
 
 # What this session has cost so far. Claude Code totals it and puts it in the
 # payload, so there is nothing to compute here and nothing to read off disk —
 # unlike a session token total, which lives only in the transcript and would
 # mean summing the whole file on every refresh. Absent on plans that do not
 # report cost, in which case the figure drops and the rest of the row stands.
+#
+# Grouped like the token figures beside it, so the row keeps one idiom for large
+# numbers; fmt_num only handles integers, so it takes the part before the point.
 cost_usd=""
-[[ "${session_cost:-}" =~ ^[0-9.]+$ ]] && \
-  cost_usd=$(echo "$session_cost" | awk '{printf "%.2f", $1}')
+if [[ "${session_cost:-}" =~ ^[0-9.]+$ ]]; then
+  cost_usd=$(echo "$session_cost" | LC_ALL=C awk '{printf "%.2f", $1}')
+  cost_usd="$(fmt_num "${cost_usd%.*}").${cost_usd#*.}"
+fi
 
 git_branch=""
 if git rev-parse --git-dir >/dev/null 2>&1; then
@@ -351,12 +368,6 @@ fi
 # folded to spaces, trimmed, cut at 200 characters with an ellipsis — so the
 # field is already a one-line preview and needs no reshaping here. Set
 # STATUSLINE_NO_PROMPT to drop the row.
-#
-# Both parsers read the same window and take the newest match. Naming the window
-# leaves the two pipelines differing only in the part that genuinely differs:
-# how a candidate line is judged to be a real record.
-prompt_window() { tail -c "$PROMPT_TAIL" "$1"; }
-
 prompt_text=""
 if [ -z "${STATUSLINE_NO_PROMPT:-}" ] && [ -r "${transcript_path:-}" ]; then
   if [ "$HAS_JQ" -eq 1 ]; then
@@ -440,7 +451,9 @@ if is_num "$in_tokens" || is_num "$out_tokens" || [ -n "$context_used" ] || [ -n
     add "${C_CACHE}cached $(fmt_num "$cached_tokens")$RST"
   [ -n "$context_used" ] && \
     add "${C_CTX}context ${context_used}% of $(fmt_compact "$context_size")$RST"
-  [ -n "$cost_usd" ] && add "${C_COST}\$$cost_usd$RST"
+  # Suppressed at zero for the same reason cached is: a fresh session has nothing
+  # to report there yet, and the row is short of space before it is short of ink.
+  [ -n "$cost_usd" ] && [ "$cost_usd" != "0.00" ] && add "${C_COST}\$$cost_usd$RST"
 
   printf '\n%s' "$line"
 fi
