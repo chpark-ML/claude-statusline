@@ -349,33 +349,38 @@ fi
 # The prompt this session is working on. Claude Code appends a last-prompt
 # record on every submission and normalises the value on the way in — newlines
 # folded to spaces, trimmed, cut at 200 characters with an ellipsis — so the
-# field is already a one-line preview and needs no reshaping here.
+# field is already a one-line preview and needs no reshaping here. Set
+# STATUSLINE_NO_PROMPT to drop the row.
 #
-# jq parses each candidate line itself rather than trusting the grep, which is
-# only a prefilter. `last-prompt` is ordinary text as far as a transcript is
-# concerned, and a session that discusses this feature carries it in message
-# content; raw mode also discards the half line tail leaves at the head of the
-# window. Set STATUSLINE_NO_PROMPT to drop the row.
+# Both parsers read the same window and take the newest match. Naming the window
+# leaves the two pipelines differing only in the part that genuinely differs:
+# how a candidate line is judged to be a real record.
+prompt_window() { tail -c "$PROMPT_TAIL" "$1"; }
+
 prompt_text=""
 if [ -z "${STATUSLINE_NO_PROMPT:-}" ] && [ -r "${transcript_path:-}" ]; then
   if [ "$HAS_JQ" -eq 1 ]; then
-    prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" | grep 'last-prompt' \
+    # jq parses each candidate itself rather than trusting the grep, which is
+    # only a prefilter: `last-prompt` is ordinary text as far as a transcript is
+    # concerned, and a session that discusses this feature carries it in message
+    # content. Raw mode also discards the half line tail leaves at the head of
+    # the window.
+    prompt_text=$(prompt_window "$transcript_path" | grep 'last-prompt' \
       | jq -Rr 'fromjson? | select(.type == "last-prompt") | .lastPrompt // empty' 2>/dev/null \
       | tail -1)
   else
-    # Only two escapes occur in practice — \" and \\ — because Claude Code has
-    # already folded the newlines out and does not escape non-ASCII. The record
-    # is matched at the start of the line: without jq to validate a candidate,
-    # anchoring is what keeps a transcript that quotes this string in message
-    # content from winning.
+    # With nothing to validate a candidate, the record is matched at the start
+    # of the line instead — that anchor is what keeps a transcript quoting the
+    # string in message content from winning. Only two escapes occur in
+    # practice, \" and \\, because Claude Code has already folded the newlines
+    # out and does not escape non-ASCII.
     #
     # The newest record is picked after the extraction rather than before it,
-    # which is what makes this branch agree with the jq one. Claude Code also
-    # writes last-prompt records carrying no lastPrompt key at all — around 1%
-    # of them — and selecting the line first would hand the extraction a record
-    # with nothing in it and drop the row, where jq skips it and falls back to
-    # the last real prompt.
-    prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" \
+    # which is what makes this branch agree with the jq one. Claude Code writes
+    # last-prompt records carrying no lastPrompt key at all — around 1% of them
+    # — and selecting the line first would hand the extraction an empty record
+    # and drop the row, where jq skips it and falls back to the last real prompt.
+    prompt_text=$(prompt_window "$transcript_path" \
       | grep '^{"type":"last-prompt"' \
       | grep -oE '"lastPrompt":"([^"\\]|\\.)*"' | tail -1 \
       | sed 's/^"lastPrompt":"//; s/"$//; s/\\"/"/g; s/\\\\/\\/g')
