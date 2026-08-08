@@ -144,8 +144,7 @@ say "preview"
 now=$(date +%s)
 # The payload carries no transcript of its own, so the prompt row would be
 # missing from the one preview meant to catch a broken install. A one-line
-# fixture stands in for it and is removed again immediately; this is the only
-# thing either direction writes outside ~/.claude.
+# fixture stands in for it and is removed again immediately.
 fixture=$(mktemp)
 printf '%s\n' '{"type":"last-prompt","lastPrompt":"why does the weekly gauge reset before the five-hour one","leafUuid":"u","sessionId":"s"}' > "$fixture"
 out=$(printf '%s' '{"version":"0","workspace":{"current_dir":"'"$HOME"'"},"model":{"display_name":"Opus 5 (1M context)"},"effort":{"level":"high"},"transcript_path":"'"$fixture"'","context_window":{"context_window_size":1000000,"current_usage":{"input_tokens":4000,"cache_creation_input_tokens":12000,"cache_read_input_tokens":116410},"total_input_tokens":132410,"total_output_tokens":1219},"rate_limits":{"five_hour":{"used_percentage":31,"resets_at":'$(( now + 6480 ))'},"seven_day":{"used_percentage":2,"resets_at":'$(( now + 401400 ))'}}}' \
