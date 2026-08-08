@@ -46,13 +46,19 @@ CLR_ORANGE=215   # #ffaf5f  [11.6]  effort at medium
 CLR_MAGENTA=164  # #d700d7  [ 4.9]  effort at max / xhigh
 CLR_GRAY=244     # #808080  [ 5.3]  labels, account, percentages, detail
 
-# Token breakdown. Four figures share one row, so they are separated by hue
+# Token breakdown. Five figures share one row, so they are separated by hue
 # rather than brightness — every pair sits at least 40 degrees apart on the
 # wheel, which brightness alone could not achieve at readable contrast.
 CLR_TOK_IN=32    # #0087d7  hue 202  fresh input, cache excluded
 CLR_TOK_OUT=98   # #875fd7  hue 261  output
 CLR_TOK_CACHE=29 # #00875f  hue 162  cache reads and writes
 CLR_TOK_CTX=136  # #af8700  hue  46  share of the context window
+
+# Cost sits in the one gap the other four leave — 70 degrees clear of the
+# nearest of them, the widest opening on the wheel. Picked over the brighter
+# #d75f87 at the same hue, which is one step from the gauge's 90% red #d75f5f
+# and would read as a warning rather than a figure.
+CLR_TOK_COST=132 # #af5f87  hue 330  [4.8 black / 4.4 white]  session cost
 
 # Gauge fill: a muted green-amber-red ramp, the most balanced pastels in the
 # 256-cube. Each clears 2.7:1 on white and 5.6:1 on black — a brighter ramp buys
@@ -85,6 +91,7 @@ C_BRANCH=$(esc "$CLR_GREEN");   C_DIM=$(esc "$CLR_GRAY")
 C_TRACK=$(esc "$CLR_TRACK")
 C_IN=$(esc "$CLR_TOK_IN");      C_OUT=$(esc "$CLR_TOK_OUT")
 C_CACHE=$(esc "$CLR_TOK_CACHE");C_CTX=$(esc "$CLR_TOK_CTX")
+C_COST=$(esc "$CLR_TOK_COST")
 C_LOW=$(esc "$CLR_FILL_LOW");   C_MID=$(esc "$CLR_FILL_MID")
 C_TOP=$(esc "$CLR_FILL_TOP");   C_TIME=$(esc "$CLR_FILL_TIME")
 C_EFF_MAX=$(esc "$CLR_MAGENTA");C_EFF_HIGH=$(esc "$CLR_GREEN")
@@ -235,7 +242,7 @@ if [ "$HAS_JQ" -eq 1 ]; then
   # every field after an empty one.
   IFS=$'\037' read -r current_dir model_name effort_level context_size \
       cu_in cu_out cu_cc cu_cr total_out rl5_used rl5_reset rl7_used rl7_reset \
-      transcript_path <<< "$(
+      transcript_path session_cost <<< "$(
     echo "$input" | jq -r '
       [ (.workspace.current_dir // .cwd // "unknown"),
         (.model.display_name // "Claude"),
@@ -250,7 +257,8 @@ if [ "$HAS_JQ" -eq 1 ]; then
         (.rate_limits.five_hour.resets_at // ""),
         (.rate_limits.seven_day.used_percentage // ""),
         (.rate_limits.seven_day.resets_at // ""),
-        (.transcript_path // "")
+        (.transcript_path // ""),
+        (.cost.total_cost_usd // "")
       ] | map(tostring) | join("")' 2>/dev/null
   )"
 else
@@ -273,6 +281,7 @@ else
   rl5_used=$(grep_num "$rl5_obj" "used_percentage"); rl5_reset=$(grep_num "$rl5_obj" "resets_at")
   rl7_used=$(grep_num "$rl7_obj" "used_percentage"); rl7_reset=$(grep_num "$rl7_obj" "resets_at")
   transcript_path=$(grep_str "$input" "transcript_path")
+  session_cost=$(grep_num "$input" "total_cost_usd")
 fi
 
 [ -n "${current_dir:-}" ] || current_dir="unknown"
@@ -307,6 +316,15 @@ fi
 rl5_pct=""; rl7_pct=""
 [[ "${rl5_used:-}" =~ ^[0-9.]+$ ]] && rl5_pct=$(echo "$rl5_used" | awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
 [[ "${rl7_used:-}" =~ ^[0-9.]+$ ]] && rl7_pct=$(echo "$rl7_used" | awk '{r=$1; if(r<0)r=0; if(r>100)r=100; printf "%.0f", r}')
+
+# What this session has cost so far. Claude Code totals it and puts it in the
+# payload, so there is nothing to compute here and nothing to read off disk —
+# unlike a session token total, which lives only in the transcript and would
+# mean summing the whole file on every refresh. Absent on plans that do not
+# report cost, in which case the figure drops and the rest of the row stands.
+cost_usd=""
+[[ "${session_cost:-}" =~ ^[0-9.]+$ ]] && \
+  cost_usd=$(echo "$session_cost" | awk '{printf "%.2f", $1}')
 
 git_branch=""
 if git rev-parse --git-dir >/dev/null 2>&1; then
@@ -395,7 +413,7 @@ is_num "$rl7_pct" && \
 # Line 4: token breakdown, sharing the label column with the gauges. Context
 # lives here rather than in a gauge of its own — it is the same family of
 # number as the other three and does not refill.
-if is_num "$in_tokens" || is_num "$out_tokens" || [ -n "$context_used" ]; then
+if is_num "$in_tokens" || is_num "$out_tokens" || [ -n "$context_used" ] || [ -n "$cost_usd" ]; then
   line=$(printf '📊 %s%-9s%s' "$C_DIM" 'tokens' "$RST")
   sep=""
   # Braces are required around C_DIM: bash 3.2 swallows the leading byte of a
@@ -409,6 +427,7 @@ if is_num "$in_tokens" || is_num "$out_tokens" || [ -n "$context_used" ]; then
     add "${C_CACHE}cached $(fmt_num "$cached_tokens")$RST"
   [ -n "$context_used" ] && \
     add "${C_CTX}context ${context_used}% of $(fmt_compact "$context_size")$RST"
+  [ -n "$cost_usd" ] && add "${C_COST}\$$cost_usd$RST"
 
   printf '\n%s' "$line"
 fi

@@ -90,7 +90,7 @@ Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `
 |---|---|---|
 | ⌛ `5-hour` | `rate_limits.five_hour` | Claude.ai Pro/Max only, and only after the session's first API response |
 | 📅 `weekly` | `rate_limits.seven_day` | Same |
-| 📊 `tokens` | `context_window.current_usage` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window |
+| 📊 `tokens` | `context_window.current_usage`, `cost.total_cost_usd` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window. The trailing `$` is what the session has cost so far — Claude Code totals it and puts it in the payload, so it is free to show; a session *token* total is not in the payload and would mean summing the whole transcript on every refresh |
 | 💬 `prompt` | `transcript_path` | The session's most recent prompt. Claude Code stores it already folded to one line and cut at 200 characters, so the row is a read rather than a reformat — about 8 ms per refresh whatever the transcript's size |
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
 | 👤 account | `~/.claude.json` | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
@@ -105,7 +105,7 @@ Identity and the token figures carry hue; the gauge bars have their own shades.
 
 <img src="docs/palette.svg" alt="Palette swatches in three groups — identity colours, tokens row colours, and gauge bar shades — with contrast ratios against white and black" width="600">
 
-The four token figures sit on one row, so they are separated by **hue** rather than brightness — every pair is at least 40° apart on the wheel, which brightness alone cannot manage at readable contrast.
+The five token figures sit on one row, so they are separated by **hue** rather than brightness — every pair is at least 40° apart on the wheel, which brightness alone cannot manage at readable contrast. The cost figure took the one gap the other four leave, at `#af5f87`, 70° clear of its nearest neighbour. The brighter `#d75f87` at that same hue was rejected for sitting one step from the gauge's 90% red `#d75f5f`, where it would read as a warning rather than a figure.
 
 Only the quota bar changes colour as usage climbs; the percentage beside it stays grey at every level, so nothing outside that bar moves. The three fill shades are the most balanced pastels in the 256-colour cube, each clearing 2.7:1 on white and 5.6:1 on black. A brighter ramp reads better on a dark terminal but disappears on a light one — a pure-white fill at 90% scored 1.0:1 on white, which is to say it was invisible.
 
