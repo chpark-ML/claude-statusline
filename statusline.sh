@@ -272,6 +272,7 @@ else
   rl7_obj=$(echo "$input" | grep -o '"seven_day"[[:space:]]*:[[:space:]]*{[^}]*}')
   rl5_used=$(grep_num "$rl5_obj" "used_percentage"); rl5_reset=$(grep_num "$rl5_obj" "resets_at")
   rl7_used=$(grep_num "$rl7_obj" "used_percentage"); rl7_reset=$(grep_num "$rl7_obj" "resets_at")
+  transcript_path=$(grep_str "$input" "transcript_path")
 fi
 
 [ -n "${current_dir:-}" ] || current_dir="unknown"
@@ -342,6 +343,16 @@ if [ -z "${STATUSLINE_NO_PROMPT:-}" ] && [ -r "${transcript_path:-}" ]; then
     prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" | grep 'last-prompt' \
       | jq -Rr 'fromjson? | select(.type == "last-prompt") | .lastPrompt // empty' 2>/dev/null \
       | tail -1)
+  else
+    # Only two escapes occur in practice — \" and \\ — because Claude Code has
+    # already folded the newlines out and does not escape non-ASCII. The record
+    # is matched at the start of the line: without jq to validate a candidate,
+    # anchoring is what keeps a transcript that quotes this string in message
+    # content from winning.
+    prompt_text=$(tail -c "$PROMPT_TAIL" "$transcript_path" \
+      | grep '^{"type":"last-prompt"' | tail -1 \
+      | grep -oE '"lastPrompt":"([^"\\]|\\.)*"' \
+      | sed 's/^"lastPrompt":"//; s/"$//; s/\\"/"/g; s/\\\\/\\/g')
   fi
 fi
 
