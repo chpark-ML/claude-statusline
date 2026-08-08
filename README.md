@@ -43,7 +43,7 @@ Both directions are described in detail under [What install and uninstall touch]
 
 ## What install and uninstall touch
 
-Everything happens inside `~/.claude`. Nothing is written elsewhere, nothing needs `sudo`, and no shell profile or `PATH` is modified.
+Everything happens inside `~/.claude`, with one exception noted below. Nothing needs `sudo`, and no shell profile or `PATH` is modified.
 
 **`./install.sh`**
 
@@ -58,6 +58,7 @@ Everything happens inside `~/.claude`. Nothing is written elsewhere, nothing nee
 
    The file is parsed and re-serialised, never replaced. Every other key — `model`, `permissions`, `env`, plugins, anything Claude Code itself put there — is carried across untouched. If neither tool is available the file is left alone and the key is printed for you to paste.
 5. Prints the bash, `jq` and `date` it found, then renders one line from a synthetic payload so a broken install shows up here rather than in the UI.
+   That payload needs a transcript for the prompt row, so a one-line fixture is written with `mktemp` and deleted as soon as the preview has rendered. It is the only thing either direction writes outside `~/.claude`.
 
 **`./install.sh --uninstall`**
 
