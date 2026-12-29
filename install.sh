@@ -5,16 +5,27 @@
 #   curl -fsSL <raw-url>/install.sh | bash    # standalone
 #   ./install.sh --uninstall          # put things back
 #
-# Copies statusline.sh into ~/.claude and merges the statusLine key into
-# ~/.claude/settings.json. The settings file is never replaced wholesale, so
-# model/permissions/plugin settings already there survive; a timestamped backup
-# is written before any rewrite.
+# Copies statusline.sh into the Claude Code config directory and merges the
+# statusLine key into the settings.json there. That directory is
+# $CLAUDE_CONFIG_DIR when set, ~/.claude otherwise. The settings file is never
+# replaced wholesale, so model/permissions/plugin settings already there
+# survive; a timestamped backup is written before any rewrite.
 set -uo pipefail
 
 RAW_BASE="${STATUSLINE_RAW_BASE:-https://raw.githubusercontent.com/chpark-ML/claude-statusline/main}"
-DEST_DIR="${HOME}/.claude"
+DEST_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 DEST="${DEST_DIR}/statusline.sh"
 SETTINGS="${DEST_DIR}/settings.json"
+
+# The command written to settings.json. With CLAUDE_CONFIG_DIR it names the
+# variable rather than its value, so a directory mounted at different paths (a
+# host and a container, say) works from both. Exported for edit_settings, whose
+# jq and python branches both read it from the environment.
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  export STATUSLINE_CMD='"$CLAUDE_CONFIG_DIR"/statusline.sh'
+else
+  export STATUSLINE_CMD='~/.claude/statusline.sh'
+fi
 
 LAST_BACKUP=""
 say() { printf '%s\n' "$*"; }
@@ -116,12 +127,12 @@ chmod +x "$DEST"
 
 # ---- 2. merge the settings key ----------------------------------------------
 if edit_settings \
-    '.statusLine = {"type":"command","command":"~/.claude/statusline.sh","padding":0}' \
-    'd["statusLine"] = {"type":"command","command":"~/.claude/statusline.sh","padding":0}'; then
+    '.statusLine = {"type":"command","command":env.STATUSLINE_CMD,"padding":0}' \
+    'd["statusLine"] = {"type":"command","command":__import__("os").environ["STATUSLINE_CMD"],"padding":0}'; then
   say "configured $SETTINGS"
 else
   warn "could not edit $SETTINGS automatically (needs jq or python3). Add by hand:"
-  warn '  "statusLine": {"type":"command","command":"~/.claude/statusline.sh","padding":0}'
+  warn "  \"statusLine\": {\"type\":\"command\",\"command\":\"$(printf '%s' "$STATUSLINE_CMD" | sed 's/"/\\"/g')\",\"padding\":0}"
 fi
 
 # ---- 3. report the environment the statusline will run in -------------------

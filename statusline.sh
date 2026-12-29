@@ -349,16 +349,19 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   git_branch=$(git branch --show-current 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
 fi
 
-# The account is not in the payload; Claude Code keeps it in ~/.claude.json.
+# The account is not in the payload; Claude Code keeps it in ~/.claude.json, or
+# in $CLAUDE_CONFIG_DIR/.claude.json when that is set. There is no fallback from
+# the second to the first: it would name an account this session is not using.
 # Only the local part is shown — the badge exists to tell accounts apart, which
 # the name already does, and the full address would otherwise sit in every
 # screenshot and screen share. Drop the trim below to show the whole address.
 account=""
-if [ -f "$HOME/.claude.json" ]; then
+account_file="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+if [ -f "$account_file" ]; then
   if [ "$HAS_JQ" -eq 1 ]; then
-    account=$(jq -r '.oauthAccount.emailAddress // empty' "$HOME/.claude.json" 2>/dev/null)
+    account=$(jq -r '.oauthAccount.emailAddress // empty' "$account_file" 2>/dev/null)
   else
-    account=$(grep_str "$(cat "$HOME/.claude.json")" "emailAddress")
+    account=$(grep_str "$(cat "$account_file")" "emailAddress")
   fi
   account="${account%%@*}"
 fi

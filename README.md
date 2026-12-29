@@ -43,7 +43,7 @@ Both directions are described in detail under [What install and uninstall touch]
 
 ## What install and uninstall touch
 
-Everything happens inside `~/.claude`, apart from the short-lived temporary files noted below. Nothing needs `sudo`, and no shell profile or `PATH` is modified.
+Everything happens inside `~/.claude`, apart from the short-lived temporary files noted below. If `CLAUDE_CONFIG_DIR` is set, that directory is used instead wherever `~/.claude` appears here, and the command is written as `"$CLAUDE_CONFIG_DIR"/statusline.sh`; run the installer once per config directory. Nothing needs `sudo`, and no shell profile or `PATH` is modified.
 
 **`./install.sh`**
 
@@ -70,7 +70,7 @@ It does not roll the file back. Anything Claude Code changed while the status li
 
 **Not touched by either**
 
-`~/.claude.json` is only ever read, at render time, for the account address; the installer never opens it. Snapshots are never pruned, so repeated installs accumulate `settings.json.bak-*` files that you can delete whenever you like.
+`~/.claude.json` (`$CLAUDE_CONFIG_DIR/.claude.json` when that is set) is only ever read, at render time, for the account address; the installer never opens it. Snapshots are never pruned, so repeated installs accumulate `settings.json.bak-*` files that you can delete whenever you like.
 
 Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `main`.
 
@@ -93,7 +93,7 @@ Set `STATUSLINE_RAW_BASE` to install from a fork or a pinned commit instead of `
 | 📊 `tokens` | `context_window.current_usage`, `cost.total_cost_usd` | `in` is fresh input with cache excluded, so `in + cached` is the whole context input and neither figure restates the other. `context` is that total as a share of the window. The trailing `$` is what the session has cost so far — Claude Code totals it and puts it in the payload, so it is free to show; a session *token* total is not in the payload and would mean summing the whole transcript on every refresh |
 | 💬 `prompt` | `transcript_path` | The session's most recent prompt. Claude Code stores it already folded to one line and cut at 200 characters, so the row is a read rather than a reformat — about 8 ms per refresh whatever the transcript's size |
 | 🔥 effort | `effort.level` | Absent on models without a reasoning-effort parameter |
-| 👤 account | `~/.claude.json` | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
+| 👤 account | `~/.claude.json`, or `$CLAUDE_CONFIG_DIR/.claude.json` when set | The signed-in account, local part only. Not in the status line payload, so it is read from `oauthAccount.emailAddress` — about 7 ms per refresh |
 
 Reset times show as a clock within 24 hours (`13:34`) and gain a date beyond that (`8/11 03:09`).
 
